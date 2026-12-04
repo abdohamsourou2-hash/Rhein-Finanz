@@ -1,12 +1,14 @@
+import React from 'react';
 import { Phone, Smartphone, Mail, MapPin, ShieldCheck, MessageSquare } from 'lucide-react';
 import { ActiveModal } from '../types';
 
 interface FooterProps {
   onOpenModal: (modal: ActiveModal) => void;
   onOpenCookieSettings?: () => void;
+  onOpenPortal?: (event?: React.MouseEvent) => void;
 }
 
-export default function Footer({ onOpenModal, onOpenCookieSettings }: FooterProps) {
+export default function Footer({ onOpenModal, onOpenCookieSettings, onOpenPortal }: FooterProps) {
   return (
     <footer className="bg-[#1E2229] text-white border-t border-[#c4a323]/30 pt-16 pb-24 lg:pb-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -125,6 +127,15 @@ export default function Footer({ onOpenModal, onOpenCookieSettings }: FooterProp
               <li>
                 <a href="#leistungen" className="hover:text-[#c4a323] transition-colors">
                   • Alle 4 Kernbereiche
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/kundenportal"
+                  onClick={onOpenPortal}
+                  className="hover:text-[#c4a323] transition-colors font-bold text-[#e8c760]"
+                >
+                  • Kundenportal (Unterlagen hochladen)
                 </a>
               </li>
               <li>

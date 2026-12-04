@@ -1,4 +1,5 @@
 import { useState, useMemo, FormEvent } from 'react';
+import { submitLeadForm } from '../utils/formSubmit';
 import {
   CreditCard,
   Percent,
@@ -72,43 +73,39 @@ export default function PersonalLoanSection() {
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!name || !phone || !email) return;
 
+    setSubmitError(null);
     setIsSubmitting(true);
 
-    try {
-      await fetch('https://formsubmit.co/ajax/info@rheinfinanz.com', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
-        body: JSON.stringify({
-          _subject: `Neue Privatkredit-Anfrage von ${name} über ${loanAmount.toLocaleString('de-DE')} € (Rhein-Finanz)`,
-          Kreditsumme: `${loanAmount.toLocaleString('de-DE')} €`,
-          Laufzeit: `${durationMonths} Monate (${(durationMonths / 12).toFixed(1)} Jahre)`,
-          Verwendungszweck: purpose,
-          Beschaeftigungsstatus: employmentStatus,
-          Monatliches_Nettoeinkommen: netIncome,
-          Berechnete_Wunschrate: `${monthlyRate.toLocaleString('de-DE', { minimumFractionDigits: 2 })} € / Monat`,
-          Indikativer_Zinssatz: `${effectiveRate.toLocaleString('de-DE')} % eff. Jahreszins`,
-          Gesamtrückzahlung: `${totalRepayment.toLocaleString('de-DE', { minimumFractionDigits: 2 })} €`,
-          Gesamtzinsen: `${totalInterest.toLocaleString('de-DE', { minimumFractionDigits: 2 })} €`,
-          Name: name,
-          Telefon: phone,
-          Email: email,
-          Bevorzugter_Kontakt: preferredContact,
-          Anmerkung: note || 'Keine besondere Anmerkung',
-        }),
-      });
-    } catch {
-      // In case of network fluctuation, still provide user peace of mind
-    } finally {
-      setIsSubmitting(false);
+    const result = await submitLeadForm({
+      _subject: `Neue Privatkredit-Anfrage von ${name} über ${loanAmount.toLocaleString('de-DE')} € (Rhein-Finanz)`,
+      _replyto: email,
+      Kreditsumme: `${loanAmount.toLocaleString('de-DE')} €`,
+      Laufzeit: `${durationMonths} Monate (${(durationMonths / 12).toFixed(1)} Jahre)`,
+      Verwendungszweck: purpose,
+      Beschaeftigungsstatus: employmentStatus,
+      Monatliches_Nettoeinkommen: netIncome,
+      Berechnete_Wunschrate: `${monthlyRate.toLocaleString('de-DE', { minimumFractionDigits: 2 })} € / Monat`,
+      Indikativer_Zinssatz: `${effectiveRate.toLocaleString('de-DE')} % eff. Jahreszins`,
+      Gesamtrückzahlung: `${totalRepayment.toLocaleString('de-DE', { minimumFractionDigits: 2 })} €`,
+      Gesamtzinsen: `${totalInterest.toLocaleString('de-DE', { minimumFractionDigits: 2 })} €`,
+      Name: name,
+      Telefon: phone,
+      Email: email,
+      Bevorzugter_Kontakt: preferredContact,
+      Anmerkung: note || 'Keine besondere Anmerkung',
+    });
+
+    setIsSubmitting(false);
+    if (result.ok) {
       setIsSubmitted(true);
+    } else {
+      setSubmitError(result.message || 'Fehler bei der Übermittlung.');
     }
   };
 
@@ -549,6 +546,12 @@ export default function PersonalLoanSection() {
                       className="w-full px-3.5 py-2 rounded-xl border border-gray-300 bg-white focus:ring-2 focus:ring-[#c4a323] focus:border-transparent text-xs text-gray-900"
                     />
                   </div>
+
+                  {submitError && (
+                    <div role="alert" className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-800">
+                      {submitError}
+                    </div>
+                  )}
 
                   {/* Submit Button */}
                   <button

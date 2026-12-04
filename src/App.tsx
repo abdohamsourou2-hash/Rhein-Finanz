@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Header from './components/Header';
 import HeroSection from './components/HeroSection';
 import MortgageCalculator from './components/MortgageCalculator';
@@ -15,11 +15,66 @@ import Footer from './components/Footer';
 import LegalModals from './components/LegalModals';
 import MobileQuickBar from './components/MobileQuickBar';
 import CookieConsent from './components/CookieConsent';
+import CustomerPortal from './components/CustomerPortal';
 import { ActiveModal } from './types';
 
+const DEFAULT_TITLE = 'Rhein-Finanz | Baufinanzierung, Privatkredit & Immobilien in Meckenheim';
+const PORTAL_TITLE = 'Kundenportal – Unterlagen digital übermitteln | Rhein-Finanz';
+
+function isPortalLocation(): boolean {
+  const path = window.location.pathname.toLowerCase().replace(/\/+$/, '');
+  const hash = window.location.hash.toLowerCase();
+  return (
+    path === '/kundenportal' ||
+    path === '/portal' ||
+    hash === '#/kundenportal' ||
+    hash === '#kundenportal' ||
+    hash === '#/portal'
+  );
+}
+
 export default function App() {
+  const [isPortalPage, setIsPortalPage] = useState<boolean>(() => isPortalLocation());
   const [activeModal, setActiveModal] = useState<ActiveModal>(null);
   const [isCookieSettingsOpen, setIsCookieSettingsOpen] = useState(false);
+
+  useEffect(() => {
+    const syncRoute = () => {
+      setIsPortalPage(isPortalLocation());
+    };
+    window.addEventListener('popstate', syncRoute);
+    window.addEventListener('hashchange', syncRoute);
+    return () => {
+      window.removeEventListener('popstate', syncRoute);
+      window.removeEventListener('hashchange', syncRoute);
+    };
+  }, []);
+
+  useEffect(() => {
+    document.title = isPortalPage ? PORTAL_TITLE : DEFAULT_TITLE;
+  }, [isPortalPage]);
+
+  const handleNavigatePortal = (event?: React.MouseEvent) => {
+    if (event) event.preventDefault();
+    try {
+      window.history.pushState({}, '', '/kundenportal');
+    } catch {
+      window.location.hash = '#/kundenportal';
+    }
+    setIsPortalPage(true);
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  };
+
+  const handleNavigateHome = (event?: React.MouseEvent) => {
+    if (event) event.preventDefault();
+    try {
+      window.history.pushState({}, '', '/');
+    } catch {
+      window.location.hash = '';
+    }
+    setIsPortalPage(false);
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  };
 
   const handleOpenModal = (modal: ActiveModal) => {
     setActiveModal(modal);
@@ -37,10 +92,28 @@ export default function App() {
     setIsCookieSettingsOpen(false);
   };
 
+  if (isPortalPage) {
+    return (
+      <>
+        <CustomerPortal
+          onNavigateHome={handleNavigateHome}
+          onOpenModal={handleOpenModal}
+        />
+
+        {/* Accessible Modals for Impressum & Datenschutz directly inside the Portal */}
+        <LegalModals
+          activeModal={activeModal}
+          onClose={handleCloseModal}
+          onSwitchModal={handleOpenModal}
+        />
+      </>
+    );
+  }
+
   return (
     <div className="min-h-screen flex flex-col bg-[#F8F9FA] text-[#1E2229]">
       {/* Primary Navigation Header */}
-      <Header />
+      <Header onOpenPortal={handleNavigatePortal} />
 
       {/* Main Page Sections */}
       <main className="grow">
@@ -66,7 +139,7 @@ export default function App() {
         <EnergySection />
 
         {/* 8. The 3-Step Process: Der direkte Weg zum Kredit */}
-        <ProcessSteps />
+        <ProcessSteps onOpenPortal={handleNavigatePortal} />
 
         {/* 6. Interactive Lead Tool: Realistische Immobilien-Wertermittlung ("Wie viel ist meine Immobilie wert?") */}
         <ValueCalculator />
@@ -79,7 +152,11 @@ export default function App() {
       </main>
 
       {/* 7. Footer with Address, Phone, Copyright 2026, Legal Modals & Cookie Settings */}
-      <Footer onOpenModal={handleOpenModal} onOpenCookieSettings={handleOpenCookieSettings} />
+      <Footer
+        onOpenModal={handleOpenModal}
+        onOpenCookieSettings={handleOpenCookieSettings}
+        onOpenPortal={handleNavigatePortal}
+      />
 
       {/* Mobile Sticky Action Bar */}
       <MobileQuickBar />

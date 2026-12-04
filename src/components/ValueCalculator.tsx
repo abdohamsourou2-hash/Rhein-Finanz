@@ -1,5 +1,6 @@
 import { useState, useMemo, FormEvent } from 'react';
 import { Home, Building2, Building, Calculator, Check, ArrowRight, ShieldCheck, MapPin, Info, Sparkles, CheckCircle2, MessageSquare, Phone } from 'lucide-react';
+import { submitLeadForm } from '../utils/formSubmit';
 
 export default function ValueCalculator() {
   const [propertyType, setPropertyType] = useState('Einfamilienhaus');
@@ -17,41 +18,38 @@ export default function ValueCalculator() {
   const [note, setNote] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!firstName || !lastName || !phone || !emailVal) return;
 
+    setSubmitError(null);
     setIsSubmitting(true);
-    try {
-      await fetch('https://formsubmit.co/ajax/info@rheinfinanz.com', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
-        body: JSON.stringify({
-          _subject: `Neue Immobilien-Wertermittlung: ${firstName} ${lastName} (${propertyType})`,
-          Anrede: salutation,
-          Vorname: firstName,
-          Nachname: lastName,
-          Telefon: phone,
-          Email: emailVal,
-          Immobilienart: propertyType,
-          Wohnflaeche: `${area} m²`,
-          Zustand: condition,
-          Standort: location,
-          Vorhaben: purpose,
-          Berechneter_Richtwert: `Ca. ${calculatedEstimate.lower} € bis ${calculatedEstimate.upper} € (Mittel: ${calculatedEstimate.average} €)`,
-          Anmerkung: note || 'Keine besondere Anmerkung',
-          Datum: new Date().toLocaleString('de-DE'),
-        }),
-      });
-    } catch {
-      // Fallback
-    } finally {
-      setIsSubmitting(false);
+
+    const result = await submitLeadForm({
+      _subject: `Neue Immobilien-Wertermittlung: ${firstName} ${lastName} (${propertyType})`,
+      _replyto: emailVal,
+      Anrede: salutation,
+      Vorname: firstName,
+      Nachname: lastName,
+      Telefon: phone,
+      Email: emailVal,
+      Immobilienart: propertyType,
+      Wohnflaeche: `${area} m²`,
+      Zustand: condition,
+      Standort: location,
+      Vorhaben: purpose,
+      Berechneter_Richtwert: `Ca. ${calculatedEstimate.lower} € bis ${calculatedEstimate.upper} € (Mittel: ${calculatedEstimate.average} €)`,
+      Anmerkung: note || 'Keine besondere Anmerkung',
+      Datum: new Date().toLocaleString('de-DE'),
+    });
+
+    setIsSubmitting(false);
+    if (result.ok) {
       setIsSubmitted(true);
+    } else {
+      setSubmitError(result.message || 'Fehler bei der Übermittlung.');
     }
   };
   
@@ -482,6 +480,12 @@ export default function ValueCalculator() {
                 </label>
               </div>
             </div>
+
+            {submitError && (
+              <div role="alert" className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs sm:text-sm text-red-800">
+                {submitError}
+              </div>
+            )}
 
             {/* Submit Button */}
             <div className="pt-2">

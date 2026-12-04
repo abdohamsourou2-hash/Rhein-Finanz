@@ -1,4 +1,5 @@
 import { useState, FormEvent } from 'react';
+import { submitLeadForm } from '../utils/formSubmit';
 import {
   Zap,
   Flame,
@@ -29,35 +30,31 @@ export default function EnergySection() {
     `Hallo Rhein-Finanz! Ich möchte meine Strom-/Gastarife (${customerType}, ${energyType}) prüfen lassen und Geld sparen. Hier sind meine Angaben:`
   );
 
+  const [submitError, setSubmitError] = useState<string | null>(null);
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!name || !phone) return;
 
+    setSubmitError(null);
     setIsSubmitting(true);
 
-    try {
-      await fetch('https://formsubmit.co/ajax/info@rheinfinanz.com', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
-        body: JSON.stringify({
-          _subject: `Neue Energie-Tarifprüfung (Strom/Gas): ${name} (${customerType})`,
-          Kundenart: customerType,
-          Energieart: energyType,
-          Name: name,
-          Telefon: phone,
-          PLZ: postalCode || 'Nicht angegeben',
-          Bisherige_Kosten_oder_Verbrauch: estimatedCost || 'Nicht angegeben',
-          Datum: new Date().toLocaleString('de-DE'),
-        }),
-      });
-    } catch {
-      // Fallback
-    } finally {
-      setIsSubmitting(false);
+    const result = await submitLeadForm({
+      _subject: `Neue Energie-Tarifprüfung (Strom/Gas): ${name} (${customerType})`,
+      Kundenart: customerType,
+      Energieart: energyType,
+      Name: name,
+      Telefon: phone,
+      PLZ: postalCode || 'Nicht angegeben',
+      Bisherige_Kosten_oder_Verbrauch: estimatedCost || 'Nicht angegeben',
+      Datum: new Date().toLocaleString('de-DE'),
+    });
+
+    setIsSubmitting(false);
+    if (result.ok) {
       setIsSubmitted(true);
+    } else {
+      setSubmitError(result.message || 'Fehler bei der Übermittlung.');
     }
   };
 
@@ -291,6 +288,12 @@ export default function EnergySection() {
                   />
                 </div>
               </div>
+
+              {submitError && (
+                <div role="alert" className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-800">
+                  {submitError}
+                </div>
+              )}
 
               {/* Submit Button */}
               <button

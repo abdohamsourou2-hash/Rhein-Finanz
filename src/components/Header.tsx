@@ -1,7 +1,11 @@
-import { useState } from 'react';
-import { Phone, Smartphone, MessageSquare, Menu, X, ShieldCheck, MapPin, Calculator, CreditCard, Building2, Zap, Home, Users, Briefcase } from 'lucide-react';
+import React, { useState } from 'react';
+import { Phone, Smartphone, MessageSquare, Menu, X, ShieldCheck, MapPin, Calculator, CreditCard, Building2, Zap, Home, Users, Briefcase, FolderUp } from 'lucide-react';
 
-export default function Header() {
+interface HeaderProps {
+  onOpenPortal: (event?: React.MouseEvent) => void;
+}
+
+export default function Header({ onOpenPortal }: HeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
@@ -23,8 +27,18 @@ export default function Header() {
             </span>
           </div>
 
-          {/* Top Right: Direct Contact Numbers & WhatsApp */}
+          {/* Top Right: Kundenportal, Direct Contact Numbers & WhatsApp */}
           <div className="flex items-center gap-3 sm:gap-4 text-xs font-semibold ml-auto">
+            <a
+              href="/kundenportal"
+              onClick={onOpenPortal}
+              className="flex items-center gap-1.5 text-[#e8c760] hover:text-white transition-colors font-bold whitespace-nowrap"
+              title="Kundenportal öffnen und Finanzierungsunterlagen digital einreichen"
+            >
+              <FolderUp className="w-3.5 h-3.5 text-[#c4a323] shrink-0" />
+              <span>Kundenportal</span>
+            </a>
+            <span className="text-gray-600">|</span>
             <a 
               href="tel:022258305776" 
               className="flex items-center gap-1.5 text-white hover:text-[#c4a323] transition-colors"
@@ -260,8 +274,22 @@ export default function Header() {
           </a>
 
           <div className="text-xs font-bold uppercase tracking-wider text-gray-400 px-2 pt-3 pb-1 border-t border-gray-100">
-            Unternehmen &amp; Kontakt
+            Kundenservice &amp; Unternehmen
           </div>
+
+          <a
+            href="/kundenportal"
+            onClick={(e) => {
+              setMobileMenuOpen(false);
+              onOpenPortal(e);
+            }}
+            className="flex items-center justify-between p-2.5 rounded-lg text-base font-bold text-[#1E2229] bg-[#FAF6E8] border border-[#E6D69C] hover:bg-[#F4ECD2] transition-colors"
+          >
+            <div className="flex items-center gap-2.5">
+              <FolderUp className="w-5 h-5 text-[#c4a323]" />
+              <span>Kundenportal (Unterlagen senden)</span>
+            </div>
+          </a>
 
           <a
             href="#ueber-uns"

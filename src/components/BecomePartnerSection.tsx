@@ -1,4 +1,5 @@
 import { useState, FormEvent } from 'react';
+import { submitLeadForm } from '../utils/formSubmit';
 import {
   TrendingUp,
   Clock,
@@ -23,31 +24,27 @@ export default function BecomePartnerSection() {
     'Hallo Rhein-Finanz! Ich interessiere mich für eine Partnerschaft und möchte mich kurz vorstellen. Wann können wir unverbindlich sprechen?'
   );
 
+  const [submitError, setSubmitError] = useState<string | null>(null);
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!name || !phone) return;
 
+    setSubmitError(null);
     setIsSubmitting(true);
 
-    try {
-      await fetch('https://formsubmit.co/ajax/info@rheinfinanz.com', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
-        body: JSON.stringify({
-          _subject: `Neue Partner-Anfrage: ${name}`,
-          Name: name,
-          Telefon: phone,
-          Datum: new Date().toLocaleString('de-DE'),
-        }),
-      });
-    } catch {
-      // Fallback
-    } finally {
-      setIsSubmitting(false);
+    const result = await submitLeadForm({
+      _subject: `Neue Partner-Anfrage: ${name}`,
+      Name: name,
+      Telefon: phone,
+      Datum: new Date().toLocaleString('de-DE'),
+    });
+
+    setIsSubmitting(false);
+    if (result.ok) {
       setIsSubmitted(true);
+    } else {
+      setSubmitError(result.message || 'Fehler bei der Übermittlung.');
     }
   };
 
@@ -214,33 +211,40 @@ export default function BecomePartnerSection() {
                 </h4>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-3">
-                <input
-                  type="text"
-                  required
-                  placeholder="Dein Name *"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  className="flex-1 px-4 py-3 rounded-xl border border-gray-300 text-xs sm:text-sm text-gray-900 focus:ring-2 focus:ring-[#c4a323]"
-                />
-                <input
-                  type="tel"
-                  required
-                  placeholder="Deine Telefonnummer *"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  className="flex-1 px-4 py-3 rounded-xl border border-gray-300 text-xs sm:text-sm text-gray-900 focus:ring-2 focus:ring-[#c4a323]"
-                />
-                <button
-                  type="submit"
-                  id="submit-partner-btn-compact"
-                  disabled={isSubmitting}
-                  className="shimmer-btn inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-bold text-xs sm:text-sm text-[#1E2229] bg-[#c4a323] hover:bg-[#b3921b] transition-all shadow-md active:scale-98 cursor-pointer disabled:opacity-75 shrink-0"
-                >
-                  <span>{isSubmitting ? 'Sendet...' : 'Rückruf anfordern'}</span>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-              </form>
+              <div className="space-y-3">
+                {submitError && (
+                  <div role="alert" className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-800">
+                    {submitError}
+                  </div>
+                )}
+                <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-3">
+                  <input
+                    type="text"
+                    required
+                    placeholder="Dein Name *"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    className="flex-1 px-4 py-3 rounded-xl border border-gray-300 text-xs sm:text-sm text-gray-900 focus:ring-2 focus:ring-[#c4a323]"
+                  />
+                  <input
+                    type="tel"
+                    required
+                    placeholder="Deine Telefonnummer *"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    className="flex-1 px-4 py-3 rounded-xl border border-gray-300 text-xs sm:text-sm text-gray-900 focus:ring-2 focus:ring-[#c4a323]"
+                  />
+                  <button
+                    type="submit"
+                    id="submit-partner-btn-compact"
+                    disabled={isSubmitting}
+                    className="shimmer-btn inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-bold text-xs sm:text-sm text-[#1E2229] bg-[#c4a323] hover:bg-[#b3921b] transition-all shadow-md active:scale-98 cursor-pointer disabled:opacity-75 shrink-0"
+                  >
+                    <span>{isSubmitting ? 'Sendet...' : 'Rückruf anfordern'}</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                </form>
+              </div>
             )}
 
             <div className="flex items-center justify-center gap-2 text-[11px] text-gray-500 mt-3">

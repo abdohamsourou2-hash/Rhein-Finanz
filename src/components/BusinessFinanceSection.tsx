@@ -1,4 +1,5 @@
 import { useState, FormEvent } from 'react';
+import { submitLeadForm } from '../utils/formSubmit';
 import {
   Building2,
   TrendingUp,
@@ -27,35 +28,32 @@ export default function BusinessFinanceSection() {
     `Hallo Rhein-Finanz! Ich interessiere mich für eine Unternehmensfinanzierung (${purpose}, ca. ${amount}). Wann können wir uns kurz dazu austauschen?`
   );
 
+  const [submitError, setSubmitError] = useState<string | null>(null);
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!contactPerson || !phone) return;
 
+    setSubmitError(null);
     setIsSubmitting(true);
 
-    try {
-      await fetch('https://formsubmit.co/ajax/info@rheinfinanz.com', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
-        body: JSON.stringify({
-          _subject: `Neue Anfrage Unternehmensfinanzierung: ${companyName || contactPerson} (${amount} für ${purpose})`,
-          Unternehmen: companyName || 'Nicht angegeben',
-          Ansprechpartner: contactPerson,
-          Telefon: phone,
-          Email: email || 'Nicht angegeben',
-          Finanzierungssumme: amount,
-          Verwendungszweck: purpose,
-          Datum: new Date().toLocaleString('de-DE'),
-        }),
-      });
-    } catch {
-      // Fallback
-    } finally {
-      setIsSubmitting(false);
+    const result = await submitLeadForm({
+      _subject: `Neue Anfrage Unternehmensfinanzierung: ${companyName || contactPerson} (${amount} für ${purpose})`,
+      _replyto: email || undefined,
+      Unternehmen: companyName || 'Nicht angegeben',
+      Ansprechpartner: contactPerson,
+      Telefon: phone,
+      Email: email || 'Nicht angegeben',
+      Finanzierungssumme: amount,
+      Verwendungszweck: purpose,
+      Datum: new Date().toLocaleString('de-DE'),
+    });
+
+    setIsSubmitting(false);
+    if (result.ok) {
       setIsSubmitted(true);
+    } else {
+      setSubmitError(result.message || 'Fehler bei der Übermittlung.');
     }
   };
 
@@ -290,6 +288,12 @@ export default function BusinessFinanceSection() {
                       className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-xs sm:text-sm text-gray-900 focus:ring-2 focus:ring-[#c4a323]"
                     />
                   </div>
+
+                  {submitError && (
+                    <div role="alert" className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-800">
+                      {submitError}
+                    </div>
+                  )}
 
                   {/* Submit Button */}
                   <button

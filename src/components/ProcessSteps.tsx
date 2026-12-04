@@ -1,6 +1,11 @@
-import { Send, FileText, CheckCircle2, ArrowRight, ShieldCheck, Clock } from 'lucide-react';
+import React from 'react';
+import { Send, FileText, CheckCircle2, ShieldCheck, Clock, FolderUp } from 'lucide-react';
 
-export default function ProcessSteps() {
+interface ProcessStepsProps {
+  onOpenPortal?: (event?: React.MouseEvent) => void;
+}
+
+export default function ProcessSteps({ onOpenPortal }: ProcessStepsProps) {
   const steps = [
     {
       number: '01',
@@ -112,16 +117,18 @@ export default function ProcessSteps() {
 
           <div className="flex flex-wrap items-center justify-center gap-3">
             <a
-              href="#wertrechner"
-              className="px-6 py-3 rounded-lg font-bold text-sm text-[#1E2229] bg-[#c4a323] hover:bg-[#b3921b] transition-all"
+              href="/kundenportal"
+              onClick={onOpenPortal}
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-lg font-bold text-sm text-[#1E2229] bg-[#c4a323] hover:bg-[#b3921b] transition-all whitespace-nowrap"
             >
-              Jetzt Anfrage starten
+              <FolderUp className="w-4 h-4 shrink-0" />
+              <span>Zum Kundenportal (Unterlagen senden)</span>
             </a>
             <a
-              href="tel:022258305776"
-              className="px-5 py-3 rounded-lg font-bold text-sm text-white bg-white/10 hover:bg-white/15 border border-white/20 transition-all"
+              href="#wertrechner"
+              className="px-5 py-3 rounded-lg font-bold text-sm text-white bg-white/10 hover:bg-white/15 border border-white/20 transition-all whitespace-nowrap"
             >
-              02225 8305776
+              Anfrage starten
             </a>
           </div>
         </div>

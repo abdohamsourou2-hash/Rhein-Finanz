@@ -1,5 +1,6 @@
 import { useState, useMemo, FormEvent } from 'react';
 import { Calculator, ArrowRight, ShieldCheck, TrendingDown, Clock, Percent, Euro, CheckCircle2, MessageSquare, Phone } from 'lucide-react';
+import { submitLeadForm } from '../utils/formSubmit';
 
 export default function MortgageCalculator() {
   const [purchasePrice, setPurchasePrice] = useState<number>(350000);
@@ -310,42 +311,37 @@ function BaufiLeadForm({
   const [preferredContact, setPreferredContact] = useState<'Telefon' | 'WhatsApp' | 'E-Mail'>('WhatsApp');
   const [note, setNote] = useState('');
   const [isSubmitted, setIsSubmitted] = useState(false);
-
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!name || !phone || !email) return;
 
+    setSubmitError(null);
     setIsSubmitting(true);
-    try {
-      await fetch('https://formsubmit.co/ajax/info@rheinfinanz.com', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json'
-        },
-        body: JSON.stringify({
-          _subject: `Neue Finanzierungsanfrage von ${name} (Rhein-Finanz)`,
-          Vorhaben: purpose,
-          Kaufpreis: `${purchasePrice.toLocaleString('de-DE')} €`,
-          Eigenkapital: `${equity.toLocaleString('de-DE')} €`,
-          Darlehensbetrag: `${loanAmount.toLocaleString('de-DE')} €`,
-          Berechnete_Monatsrate: `ca. ${monthlyRate.toLocaleString('de-DE')} €`,
-          Zinssatz: `${interestRate.toLocaleString('de-DE')} %`,
-          Zinsbindung: `${interestPeriod} Jahre`,
-          Name: name,
-          Telefon: phone,
-          Email: email,
-          Bevorzugter_Kontakt: preferredContact,
-          Anmerkung: note || 'Keine Angabe'
-        })
-      });
-    } catch {
-      // Show success screen even if network glitch occurs
-    } finally {
-      setIsSubmitting(false);
+    const result = await submitLeadForm({
+      _subject: `Neue Finanzierungsanfrage von ${name} (Rhein-Finanz)`,
+      _replyto: email,
+      Vorhaben: purpose,
+      Kaufpreis: `${purchasePrice.toLocaleString('de-DE')} €`,
+      Eigenkapital: `${equity.toLocaleString('de-DE')} €`,
+      Darlehensbetrag: `${loanAmount.toLocaleString('de-DE')} €`,
+      Berechnete_Monatsrate: `ca. ${monthlyRate.toLocaleString('de-DE')} €`,
+      Zinssatz: `${interestRate.toLocaleString('de-DE')} %`,
+      Zinsbindung: `${interestPeriod} Jahre`,
+      Name: name,
+      Telefon: phone,
+      Email: email,
+      Bevorzugter_Kontakt: preferredContact,
+      Anmerkung: note || 'Keine Angabe',
+    });
+
+    setIsSubmitting(false);
+    if (result.ok) {
       setIsSubmitted(true);
+    } else {
+      setSubmitError(result.message || 'Fehler bei der Übermittlung.');
     }
   };
 
@@ -518,6 +514,12 @@ function BaufiLeadForm({
             className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 bg-gray-50 focus:bg-white focus:ring-2 focus:ring-[#c4a323] focus:border-transparent text-sm text-gray-900"
           />
         </div>
+
+        {submitError && (
+          <div role="alert" className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs sm:text-sm text-red-800">
+            {submitError}
+          </div>
+        )}
 
         {/* Submit & Secondary Actions */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 pt-2 border-t border-gray-100">
