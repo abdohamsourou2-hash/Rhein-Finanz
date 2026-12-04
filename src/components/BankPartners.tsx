@@ -1,5 +1,3 @@
-import { ShieldCheck } from 'lucide-react';
-
 export default function BankPartners() {
   const banks = [
     {
@@ -80,21 +78,19 @@ export default function BankPartners() {
     <section id="bankpartner" className="py-12 sm:py-16 bg-[#F8F9FA] border-b border-gray-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
-        {/* Simple, clear header without overwhelming the customer */}
-        <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-10 space-y-3">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#c4a323]/15 border border-[#c4a323]/40 text-[#1E2229] text-xs font-bold uppercase tracking-wider">
-            <ShieldCheck className="w-3.5 h-3.5 text-[#c4a323]" />
-            <span>Bankenunabhängig &amp; Transparent</span>
-          </div>
-          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-[#1E2229] tracking-tight">
-            Starke Partner für Ihre Finanzierung
+        <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-10 space-y-2.5">
+          <p className="text-sm font-semibold uppercase tracking-wider text-[#9c8016]">
+            Bankenunabhängiger Vergleich
+          </p>
+          <h2 className="text-2xl sm:text-3xl font-black text-[#1E2229] tracking-tight">
+            Auswahl unserer über 400 Darlehensgeber
           </h2>
-          <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
-            Wir vergleichen für Sie unabhängig aus über <strong>400 Banken und Darlehensgebern</strong>, um das beste Angebot für Sie herauszusuchen.
+          <p className="text-base text-[#374151] leading-relaxed">
+            Vom regionalen Institut bis zur überregionalen Bank vergleiche ich unabhängig passende Finanzierungspartner für Ihr Vorhaben.
           </p>
         </div>
 
-        {/* Clean, pure 12-Logo Grid with genuine official SVG brand marks */}
+        {/* Clean 12-Logo Grid */}
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-4">
           {banks.map((bank, index) => (
             <div
@@ -114,9 +110,9 @@ export default function BankPartners() {
           ))}
         </div>
 
-        {/* Short, reassuring footnote */}
-        <div className="mt-6 text-center text-xs text-gray-500">
-          ... und über 400 weitere regionale Sparkassen, Volksbanken und bundesweite Darlehensgeber.
+        {/* Footnote >= 14px */}
+        <div className="mt-6 text-center text-sm text-[#4A505C]">
+          … und über 400 weitere regionale Sparkassen, Volksbanken, Geschäftsbanken, Bausparkassen und KfW-Förderprogramme.
         </div>
 
       </div>

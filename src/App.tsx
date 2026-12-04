@@ -1,31 +1,41 @@
 import React, { useEffect, useState } from 'react';
 import Header from './components/Header';
 import HeroSection from './components/HeroSection';
+import { ProofBar } from './components/ProofBar';
 import MortgageCalculator from './components/MortgageCalculator';
+import ProcessSteps from './components/ProcessSteps';
+import AboutRegionality from './components/AboutRegionality';
+import { WhyFreeSection } from './components/WhyFreeSection';
+import CoreServices from './components/CoreServices';
+import BankPartners from './components/BankPartners';
+import ValueCalculator from './components/ValueCalculator';
 import PersonalLoanSection from './components/PersonalLoanSection';
 import BusinessFinanceSection from './components/BusinessFinanceSection';
 import EnergySection from './components/EnergySection';
-import BankPartners from './components/BankPartners';
-import ValueCalculator from './components/ValueCalculator';
-import CoreServices from './components/CoreServices';
-import ProcessSteps from './components/ProcessSteps';
-import BecomePartnerSection from './components/BecomePartnerSection';
-import AboutRegionality from './components/AboutRegionality';
+import { CentralFaqSection } from './components/CentralFaqSection';
+import { ClosingCtaContact } from './components/ClosingCtaContact';
 import Footer from './components/Footer';
 import LegalModals from './components/LegalModals';
 import MobileQuickBar from './components/MobileQuickBar';
 import CookieConsent from './components/CookieConsent';
 import CustomerPortal from './components/CustomerPortal';
+import { CareerPage } from './components/CareerPage';
 import { ActiveModal } from './types';
 
-const DEFAULT_TITLE = 'Rhein-Finanz | Baufinanzierung, Privatkredit & Immobilien in Meckenheim';
-const PORTAL_TITLE = 'Kundenportal – Unterlagen digital übermitteln | Rhein-Finanz';
+type ActiveRoute = 'home' | 'portal' | 'career';
 
-function isPortalLocation(): boolean {
+const DEFAULT_TITLE =
+  'Baufinanzierung in Meckenheim | Rhein-Finanz – Hamo Hussein';
+const PORTAL_TITLE =
+  'Kundenportal – Unterlagen digital übermitteln | Rhein-Finanz';
+const CAREER_TITLE = 'Karriere & Partner werden | Rhein-Finanz';
+
+function resolveRoute(): ActiveRoute {
   const path = window.location.pathname.toLowerCase().replace(/\/+$/, '');
   const hash = window.location.hash.toLowerCase();
   const params = new URLSearchParams(window.location.search);
-  return (
+
+  if (
     path === '/kundenportal' ||
     path === '/portal' ||
     hash === '#/kundenportal' ||
@@ -34,17 +44,32 @@ function isPortalLocation(): boolean {
     hash === '#portal' ||
     params.get('portal') === '1' ||
     params.get('page') === 'kundenportal'
-  );
+  ) {
+    return 'portal';
+  }
+
+  if (
+    path === '/karriere' ||
+    path === '/partner-werden' ||
+    hash === '#/karriere' ||
+    hash === '#karriere' ||
+    hash === '#/partner-werden' ||
+    params.get('page') === 'karriere'
+  ) {
+    return 'career';
+  }
+
+  return 'home';
 }
 
 export default function App() {
-  const [isPortalPage, setIsPortalPage] = useState<boolean>(() => isPortalLocation());
+  const [route, setRoute] = useState<ActiveRoute>(() => resolveRoute());
   const [activeModal, setActiveModal] = useState<ActiveModal>(null);
   const [isCookieSettingsOpen, setIsCookieSettingsOpen] = useState(false);
 
   useEffect(() => {
     const syncRoute = () => {
-      setIsPortalPage(isPortalLocation());
+      setRoute(resolveRoute());
     };
     window.addEventListener('popstate', syncRoute);
     window.addEventListener('hashchange', syncRoute);
@@ -55,13 +80,26 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    document.title = isPortalPage ? PORTAL_TITLE : DEFAULT_TITLE;
-  }, [isPortalPage]);
+    if (route === 'portal') {
+      document.title = PORTAL_TITLE;
+    } else if (route === 'career') {
+      document.title = CAREER_TITLE;
+    } else {
+      document.title = DEFAULT_TITLE;
+    }
+  }, [route]);
 
   const handleNavigatePortal = (event?: React.MouseEvent) => {
     if (event) event.preventDefault();
     window.location.hash = '#/kundenportal';
-    setIsPortalPage(true);
+    setRoute('portal');
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  };
+
+  const handleNavigateCareer = (event?: React.MouseEvent) => {
+    if (event) event.preventDefault();
+    window.location.hash = '#/karriere';
+    setRoute('career');
     window.scrollTo({ top: 0, behavior: 'instant' });
   };
 
@@ -72,7 +110,7 @@ export default function App() {
     } catch {
       window.location.hash = '';
     }
-    setIsPortalPage(false);
+    setRoute('home');
     window.scrollTo({ top: 0, behavior: 'instant' });
   };
 
@@ -92,15 +130,13 @@ export default function App() {
     setIsCookieSettingsOpen(false);
   };
 
-  if (isPortalPage) {
+  if (route === 'portal') {
     return (
       <>
         <CustomerPortal
           onNavigateHome={handleNavigateHome}
           onOpenModal={handleOpenModal}
         />
-
-        {/* Accessible Modals for Impressum & Datenschutz directly inside the Portal */}
         <LegalModals
           activeModal={activeModal}
           onClose={handleCloseModal}
@@ -110,66 +146,79 @@ export default function App() {
     );
   }
 
+  if (route === 'career') {
+    return <CareerPage onBackHome={handleNavigateHome} />;
+  }
+
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8F9FA] text-[#1E2229]">
-      {/* Primary Navigation Header */}
+    <div className="min-h-screen flex flex-col bg-[#F8F9FA] text-[#1E2229] overflow-x-hidden">
+      {/* Header + Mobile Jump Bar */}
       <Header onOpenPortal={handleNavigatePortal} />
 
-      {/* Main Page Sections */}
+      {/* Hauptseite in verkaufspsychologischer Reihenfolge:
+          Nutzen verstehen -> Vertrauen aufbauen -> Ablauf verstehen -> Einwände ausräumen -> Handeln */}
       <main className="grow">
-        {/* 1. Hero Section with H1, 2 Shimmer Buttons, Vorteile, Trust & Family Photo */}
+        {/* 1. Hero mit Nutzen-Headline, Hamo-Hussein-Portrait, 1 Haupt-CTA & Google-Bewertung */}
         <HeroSection />
 
-        {/* 2. Baufi24-Inspired Baufinanzierungs- & Zinsrechner mit integriertem Lead-Formular */}
-        <MortgageCalculator />
+        {/* 2. Beweisleiste (Google 4,9 von 5, 15+ Jahre, 400+ Darlehensgeber, Meckenheim) */}
+        <ProofBar />
 
-        {/* 3. Trust-Block: Über 400 Partnerbanken im Vergleich mit den 12 bekanntesten Instituten */}
-        <BankPartners />
+        {/* 3. Baufinanzierungsrechner als Haupteinstieg mit 30-Sek.-Hinweis & 300.000-€-PAngV-Beispiel */}
+        <MortgageCalculator onOpenModal={handleOpenModal} />
 
-        {/* 4. The Core Service Tiles */}
-        <CoreServices />
-
-        {/* 5. Neuer Dienstleistungs-Bereich: Privatkredit & Sofortkredit mit interaktivem PK-Rechner & Lead-Routing an info@rheinfinanz.com */}
-        <PersonalLoanSection />
-
-        {/* 6. Neue Rubrik: Unternehmensfinanzierung & Gewerbekredite für Selbstständige & Mittelstand */}
-        <BusinessFinanceSection />
-
-        {/* 7. Neue Rubrik: Strom- & Gasverträge für Privat & Gewerbe (Wechselservice & Tarifoptimierung) */}
-        <EnergySection />
-
-        {/* 8. The 3-Step Process: Der direkte Weg zum Kredit */}
+        {/* 4. Ablauf in 3 Schritten direkt nach dem Rechner */}
         <ProcessSteps onOpenPortal={handleNavigatePortal} />
 
-        {/* 6. Interactive Lead Tool: Realistische Immobilien-Wertermittlung ("Wie viel ist meine Immobilie wert?") */}
-        <ValueCalculator />
-
-        {/* 7. Rubrik: Finanzierungspartner werden / Karriere & Vertriebspartner-Aufbau */}
-        <BecomePartnerSection />
-
-        {/* 8. Regionality, Inhaber-Portrait (Hamo Hussein) & High Conversion Contact */}
+        {/* 5. Inhaber-Block: Hamo Hussein */}
         <AboutRegionality />
+
+        {/* 6. Einwandbehandlung: Warum ist die Beratung für Sie kostenlos? */}
+        <WhyFreeSection />
+
+        {/* [RESERVIERTER PLATZ FÜR KUNDENSTIMMEN – wird vom Inhaber später selbst ergänzt; bewusst kein sichtbarer Platzhalter] */}
+
+        {/* 7. Leistungsübersicht (Baufinanzierung als Hauptleistung hervorgehoben) + Bankpartner-Auswahl */}
+        <CoreServices />
+        <BankPartners />
+
+        {/* 8. Detailbereiche: Immobilienwert -> Privatkredit -> Firmenkredit -> Strom & Gas */}
+        <ValueCalculator onOpenModal={handleOpenModal} />
+        <PersonalLoanSection onOpenModal={handleOpenModal} />
+        <BusinessFinanceSection onOpenModal={handleOpenModal} />
+        <EnergySection onOpenModal={handleOpenModal} />
+
+        {/* 9. Zentrale FAQ (inkl. Kosten, Schufa differenziert, Ablehnung, Unterlagen, Dauer & Privatkredit) */}
+        <CentralFaqSection />
+
+        {/* 10. Schluss-Call-to-Action & genau EIN Kontaktblock */}
+        <ClosingCtaContact onOpenLegal={handleOpenModal} />
       </main>
 
-      {/* 7. Footer with Address, Phone, Copyright 2026, Legal Modals & Cookie Settings */}
+      {/* Footer mit Erstinformation, Karriere-Unterseite, Kundenportal & unsichtbarer Registernummer */}
       <Footer
         onOpenModal={handleOpenModal}
         onOpenCookieSettings={handleOpenCookieSettings}
         onOpenPortal={handleNavigatePortal}
+        onOpenCareer={handleNavigateCareer}
       />
 
-      {/* Mobile Sticky Action Bar */}
+      {/* Mobile Sticky Bottom CTA: genau ein klarer Rückruf-Button */}
       <MobileQuickBar />
 
-      {/* DSGVO & TTDSG Compliant Cookie Consent Banner & Settings Modal */}
+      {/* DSGVO Cookie Banner */}
       <CookieConsent
         onOpenModal={handleOpenModal}
         isOpenExplicitly={isCookieSettingsOpen}
         onCloseExplicit={handleCloseCookieSettings}
       />
 
-      {/* Accessible Modals for Impressum, Datenschutzerklärung, Erstinformation & AGB */}
-      <LegalModals activeModal={activeModal} onClose={handleCloseModal} onSwitchModal={handleOpenModal} />
+      {/* Rechtliche Modals */}
+      <LegalModals
+        activeModal={activeModal}
+        onClose={handleCloseModal}
+        onSwitchModal={handleOpenModal}
+      />
     </div>
   );
 }

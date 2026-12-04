@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
-import { X, Shield, FileText, AlertCircle, Scale, Info, CheckCircle2 } from 'lucide-react';
+import { X, Shield, FileText, Scale, Info, CheckCircle2 } from 'lucide-react';
 import { ActiveModal } from '../types';
+import { SITE_CONFIG } from '../config/siteConfig';
 
 interface LegalModalsProps {
   activeModal: ActiveModal;
@@ -176,7 +177,13 @@ export default function LegalModals({ activeModal, onClose, onSwitchModal }: Leg
                   <div>
                     <strong className="block font-semibold text-[#1E2229]">1. Immobiliardarlehensvermittler nach § 34i Abs. 1 GewO:</strong>
                     Erlaubnis zur Vermittlung von Immobiliardarlehensverträgen.<br />
-                    Registrierungsnummer im Vermittlerregister: <span className="bg-blue-50 border border-blue-200 px-2 py-0.5 rounded text-blue-900 font-semibold inline-block my-0.5">Wird nachgereicht (Eintragung/Zuteilung aktuell in Bearbeitung)</span><br />
+                    {SITE_CONFIG.VERMITTLER_REGISTER_NUMMER.trim() && (
+                      <>
+                        Registrierungsnummer im Vermittlerregister:{' '}
+                        <strong className="text-[#1E2229]">{SITE_CONFIG.VERMITTLER_REGISTER_NUMMER.trim()}</strong>
+                        <br />
+                      </>
+                    )}
                     Zuständige Erlaubnis- und Aufsichtsbehörde: Industrie- und Handelskammer Bonn/Rhein-Sieg, Bonner Talweg 17, 53113 Bonn (<a href="https://www.ihk-bonn.de" target="_blank" rel="noreferrer" className="text-[#c4a323] hover:underline">www.ihk-bonn.de</a>).
                   </div>
 
@@ -379,7 +386,11 @@ export default function LegalModals({ activeModal, onClose, onSwitchModal }: Leg
                 <h3 className="text-base font-bold text-[#1E2229] mb-2">2. Registereintragung & Prüfung</h3>
                 <p className="text-xs leading-relaxed">
                   Eingetragen im Vermittlerregister gemäß § 11a Abs. 1 Gewerbeordnung.<br />
-                  <strong>Registrierungsnummer:</strong> <span className="bg-blue-50 border border-blue-200 px-2 py-0.5 rounded text-blue-900 font-semibold inline-block my-0.5">Wird nachgereicht (Eintragung/Zuteilung aktuell in Bearbeitung bei der IHK)</span><br />
+                  {SITE_CONFIG.VERMITTLER_REGISTER_NUMMER.trim() && (
+                    <>
+                      <strong>Registrierungsnummer:</strong> {SITE_CONFIG.VERMITTLER_REGISTER_NUMMER.trim()}<br />
+                    </>
+                  )}
                   <strong>Zuständige IHK:</strong> Industrie- und Handelskammer Bonn/Rhein-Sieg, Bonner Talweg 17, 53113 Bonn.<br />
                   Das Register wird geführt beim Deutschen Industrie- und Handelskammertag (DIHK) e.V., Breite Straße 29, 10178 Berlin, Telefon: 0180 600 58 50, abrufbar unter: <a href="https://www.vermittlerregister.info" target="_blank" rel="noreferrer" className="text-[#c4a323] hover:underline">www.vermittlerregister.info</a>.
                 </p>

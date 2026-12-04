@@ -1,235 +1,196 @@
-import { Landmark, Home, Shield, TrendingUp, Check, ArrowRight, Banknote, FileCheck, CreditCard, Building2, Zap } from 'lucide-react';
+import {
+  Landmark,
+  Home,
+  Shield,
+  TrendingUp,
+  Check,
+  ArrowRight,
+  CreditCard,
+  Building2,
+  Zap,
+} from 'lucide-react';
 
 export default function CoreServices() {
-  const services = [
+  const secondaryServices = [
     {
-      id: 'finanzierungen',
-      title: 'Baufinanzierung & Kredite',
-      subtitle: 'Direkte Kreditvergabe & Darlehen',
-      badge: 'Eigener Kreditgeber',
-      badgeColor: 'bg-[#c4a323] text-[#1E2229]',
-      icon: Landmark,
-      description: 'Wir sind kein Vermittlungsportal, sondern vergeben Finanzierungen und Kredite direkt. Schnelle Bonitätsprüfung und maßgeschneiderte Darlehenskonzepte ohne zeitraubende Hausbank-Bürokratie.',
-      highlights: [
-        'Direkte Kreditvergabe & eigene Darlehensentscheidungen',
-        'Baufinanzierungen für Neubau, Kauf & Modernisierung',
-        'Anschlussfinanzierungen & Forward-Darlehen zur Zinssicherung',
-        'Privatkredite & Ratenkredite für Umschuldung & Konsum',
-      ],
-      ctaText: 'Finanzierungsangebot anfragen',
-      ctaHref: '#zinsrechner',
+      id: 'immobilienwert',
+      title: 'Immobilienwert & Verkauf',
+      subtitle: 'Wertermittlung & Maklerservice',
+      icon: Home,
+      description:
+        'Fundierte Einschätzung Ihres Immobilienwerts in Meckenheim, Bonn und dem Rhein-Sieg-Kreis sowie auf Wunsch persönliche Begleitung beim Verkauf.',
+      ctaText: 'Immobilienwert anfragen',
+      ctaHref: '#wertrechner',
     },
     {
-      id: 'unternehmensfinanzierung',
-      title: 'Unternehmensfinanzierung',
-      subtitle: 'Firmenkredite & Liquidität',
-      badge: 'Gewerbe & Mittelstand',
-      badgeColor: 'bg-[#1E2229] text-[#c4a323] border border-[#c4a323]/40',
-      icon: Building2,
-      description: 'Maßgeschneiderte Finanzierungslösungen für Selbstständige, Gewerbetreibende und den Mittelstand. Investitionsdarlehen, Betriebsmittelkredite, Gewerbeimmobilien und zinsgünstige KfW-Förderdarlehen.',
-      highlights: [
-        'Investitions- & Betriebsmittelkredite für Maschinen & Wachstum',
-        'Gewerbliche Immobilienfinanzierung & Umschuldungen',
-        'KfW- & Landesförderdarlehen mit Tilgungszuschüssen',
-        'Bankenunabhängiger Vergleich über 400 Spezialfinanzierer',
-      ],
-      ctaText: 'Gewerbekredit berechnen',
-      ctaHref: '#unternehmensfinanzierung',
-    },
-    {
-      id: 'privatkredit',
-      title: 'Privatkredit & Sofortkredit',
-      subtitle: 'Schnelle Auszahlung & Zinsvorteil',
-      badge: '100% Schufa-neutral',
-      badgeColor: 'bg-emerald-700 text-white',
+      id: 'privatkredit-card',
+      title: 'Privatkredit & Umschuldung',
+      subtitle: 'Über 20 Partnerbanken im Vergleich',
       icon: CreditCard,
-      description: 'Zinsgünstige Ratenkredite von 1.000 € bis 80.000 € mit flexibler Laufzeit von 12 bis 120 Monaten. Ideal für Umschuldung teurer Altkredite, Autokauf, Renovierung oder freie Verwendung.',
-      highlights: [
-        'Zinsvergleich über 20 Partnerbanken für beste Konditionen',
-        'Günstige Umschuldung zur Senkung der monatlichen Belastung',
-        'Zweckgebundene Autokredite & Modernisierungskredite',
-        'Schnelle Bearbeitung & Auszahlung oft binnen 24–48h',
-      ],
+      description:
+        'Ratenkredite von 1.000 € bis 80.000 € für Umschuldung, Auto oder Modernisierung – mit Schufa-neutraler Konditionsanfrage und Auszahlung oft binnen 24 bis 48 Stunden.',
       ctaText: 'Privatkredit berechnen',
       ctaHref: '#privatkredit',
     },
     {
-      id: 'strom-gas',
-      title: 'Strom- & Gasverträge',
-      subtitle: 'Tarifoptimierung & Wechselservice',
-      badge: 'Bis 500 € sparen',
-      badgeColor: 'bg-amber-100 text-amber-900 border border-amber-300',
+      id: 'firmenkredit-card',
+      title: 'Firmenkredit & Gewerbe',
+      subtitle: 'Für Selbstständige & Mittelstand',
+      icon: Building2,
+      description:
+        'Investitions-, Betriebsmittel- und Gewerbeimmobilien-Finanzierungen sowie KfW-Förderdarlehen mit persönlicher Aufbereitung Ihrer Unterlagen.',
+      ctaText: 'Firmenkredit anfragen',
+      ctaHref: '#unternehmensfinanzierung',
+    },
+    {
+      id: 'strom-gas-card',
+      title: 'Strom & Gas',
+      subtitle: 'Tarifcheck & Wechselservice',
       icon: Zap,
-      description: 'Zahlen Sie nicht zu viel für Ihre Energie. Wir vergleichen geprüfte Strom- und Gastarife für Privathaushalte und Gewerbebetriebe und übernehmen die Kündigung sowie den gesamten Anbieterwechsel für Sie – völlig kostenfrei.',
-      highlights: [
-        'Kostenloser Vergleich geprüfter Qualitätsanbieter',
-        '100% Wechselservice: Wir kündigen Ihren Altanbieter',
-        'Garantiert unterbrechungsfreie Energieversorgung',
-        'Hohe Ersparnis für Privatkunden & Gewerbe',
-      ],
-      ctaText: 'Strom & Gas prüfen',
+      description:
+        'Kostenloser Vergleich für Privat- und Gewerbekunden: Je nach Tarif und Verbrauch lassen sich oft bis zu 500 € pro Jahr sparen – inklusive Wechselservice.',
+      ctaText: 'Tarife prüfen',
       ctaHref: '#strom-gas',
     },
     {
-      id: 'makler',
-      title: 'Immobilienmakler',
-      subtitle: 'Zertifizierte Wertermittlung & Verkauf',
-      badge: 'Zertifizierter Makler',
-      badgeColor: 'bg-[#1E2229] text-white border border-[#c4a323]/40',
-      icon: Home,
-      description: 'Verkaufen Sie Ihre Immobilie im Rheinland zum Bestpreis. Mit über 15 Jahren Markterfahrung, fundierter Wertermittlung und echtem Vorteil: Wir prüfen Käufer vorab direkt auf ihre Bonität.',
-      highlights: [
-        'Zertifizierte Immobilienbewertung vor Ort in Meckenheim & Region',
-        'Gezielte, diskrete Vermarktung ohne Besichtigungstourismus',
-        'Bonitätsprüfung von Kaufinteressenten direkt im Haus',
-        'Rechtssichere Begleitung bis zum Notartermin und zur Übergabe',
-      ],
-      ctaText: 'Immobilie bewerten lassen',
-      ctaHref: '#wertrechner',
-    },
-    {
       id: 'absicherung',
-      title: 'Absicherungen & Versicherung',
-      subtitle: 'Schutz für Immobilie, Darlehen & Familie',
-      badge: 'Rundum abgesichert',
-      badgeColor: 'bg-gray-100 text-[#1E2229]',
+      title: 'Absicherung rund um die Immobilie',
+      subtitle: 'Wohngebäude, Risiko-LV & Schutz',
       icon: Shield,
-      description: 'Eine solide Finanzierung steht auf verlässlichen Säulen. Wir sichern Ihr Darlehen, Ihr Bauvorhaben und Ihre Familie gegen unvorhersehbare Lebensrisiken maßgeschneidert ab.',
-      highlights: [
-        'Wohngebäude- & Bauherren-Haftpflichtversicherungen',
-        'Risikolebensversicherung zur Absicherung der Darlehenslast',
-        'Existenz- & Berufsunfähigkeitsschutz abgestimmt auf Ihre Raten',
-        'Kostenloser Check bestehender Versicherungsverträge',
-      ],
-      ctaText: 'Absicherung abstimmen',
+      description:
+        'Passender Schutz für Immobilie, Darlehen und Familie – sinnvoll abgestimmt auf Ihre Finanzierung, ohne überflüssige Verträge.',
+      ctaText: 'Im Gespräch klären',
       ctaHref: '#kontakt',
     },
     {
       id: 'vermoegen',
-      title: 'Geldanlage & Vermögensaufbau',
-      subtitle: 'Sachwerte & strategischer Kapitalaufbau',
-      badge: 'Substanz & Rendite',
-      badgeColor: 'bg-gray-100 text-[#1E2229]',
+      title: 'Geldanlage & Rücklagenaufbau',
+      subtitle: 'Langfristige Planung',
       icon: TrendingUp,
-      description: 'Unabhängige Strategien für Ihren langfristigen Vermögensaufbau. Sachwertorientiert, inflationsgeschützt und exakt auf Ihre persönlichen Spar- und Lebensziele ausgerichtet.',
-      highlights: [
-        'Sachwertorientierte Anlagekonzepte (Immobilien & Substanzwerte)',
-        'Strukturierter Vermögensaufbau mit Weitblick',
-        'Zins- & Festgeldanlagen für Liquiditätsreserven',
-        'Individuelle Ruhestands- und Generationenplanung',
-      ],
-      ctaText: 'Strategiegespräch vereinbaren',
+      description:
+        'Strukturierter Aufbau von Eigenkapital, Instandhaltungsrücklagen oder langfristigem Vermögen – verständlich erklärt und auf Ihre Ziele abgestimmt.',
+      ctaText: 'Gespräch vereinbaren',
       ctaHref: '#kontakt',
     },
   ];
 
   return (
-    <section id="leistungen" className="py-16 lg:py-24 bg-white border-b border-gray-200">
+    <section
+      id="leistungen"
+      className="py-16 lg:py-20 bg-white border-b border-gray-200 scroll-mt-20"
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
         {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
-          <div className="max-w-2xl space-y-3">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#c4a323]/15 border border-[#c4a323]/40 text-[#1E2229] text-xs font-bold uppercase tracking-wider">
-              <Banknote className="w-3.5 h-3.5 text-[#c4a323]" />
-              <span>Alles aus einer Hand</span>
-            </div>
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-[#1E2229] tracking-tight">
-              Ganzheitliche Finanz- &amp; Immobilienlösungen
-            </h2>
-            <p className="text-gray-600 text-base sm:text-lg leading-relaxed">
-              Hier entstehen Angebote und werden Entscheidungen getroffen: Unabhängige Baufinanzierung, Unternehmenskredite, Ratenkredite, Energieoptimierung sowie Makler- und Sachverständigenkompetenz aus einer Hand.
-            </p>
-          </div>
+        <div className="max-w-3xl mb-10 space-y-3">
+          <p className="text-sm font-semibold uppercase tracking-wider text-[#9c8016]">
+            Leistungsübersicht
+          </p>
+          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-[#1E2229] tracking-tight">
+            Schwerpunkt Baufinanzierung – und alles, was sinnvoll dazugehört
+          </h2>
+          <p className="text-base text-[#4A505C] leading-relaxed">
+            Mein Fokus liegt klar auf Ihrer Baufinanzierung. Darüber hinaus unterstütze ich Sie in angrenzenden Finanz- und Immobilienthemen aus einer Hand.
+          </p>
+        </div>
 
-          <div className="shrink-0">
-            <a
-              href="#kontakt"
-              className="inline-flex items-center gap-2 text-sm font-bold text-[#1E2229] hover:text-[#c4a323] transition-colors"
-            >
-              <span>Alle Leistungen im persönlichen Gespräch abstimmen</span>
-              <ArrowRight className="w-4 h-4" />
-            </a>
+        {/* Hauptleistung: Baufinanzierung visuell klar hervorgehoben */}
+        <div className="mb-8 rounded-2xl p-6 sm:p-8 lg:p-10 bg-gradient-to-br from-[#1E2229] to-[#262b35] text-white border border-[#c4a323]/60 shadow-lg">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div className="lg:col-span-8 space-y-4">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 rounded-xl bg-[#c4a323] text-[#1E2229] flex items-center justify-center shrink-0">
+                  <Landmark className="w-6 h-6" />
+                </div>
+                <div>
+                  <span className="text-xs font-bold uppercase tracking-wider text-[#e2c248] block">
+                    Hauptleistung · Erlaubnis nach § 34i GewO
+                  </span>
+                  <h3 className="text-2xl sm:text-3xl font-black text-white">
+                    Baufinanzierung &amp; Anschlussfinanzierung
+                  </h3>
+                </div>
+              </div>
+
+              <p className="text-base text-gray-200 leading-relaxed max-w-2xl">
+                Ob Hauskauf, Eigentumswohnung, Neubau, Modernisierung oder Anschlussfinanzierung: Ich vergleiche für Sie unabhängig über 400 Darlehensgeber inklusive KfW-Förderprogrammen – und suche auch dann nach tragfähigen Lösungen, wenn Ihre Hausbank bereits abgelehnt hat.
+              </p>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                {[
+                  'Über 400 Darlehensgeber bundesweit & regional im Vergleich',
+                  'Kauf, Neubau, Modernisierung & Forward-Darlehen',
+                  'Einbindung von KfW- & Landesfördermitteln',
+                  'Persönliche Begleitung bis zum Notartermin und zur Auszahlung',
+                ].map((point) => (
+                  <div
+                    key={point}
+                    className="flex items-start gap-2.5 text-sm text-gray-100"
+                  >
+                    <Check className="w-4 h-4 text-[#e2c248] shrink-0 mt-0.5" />
+                    <span>{point}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="lg:col-span-4 flex flex-col gap-3">
+              <a
+                href="#zinsrechner"
+                className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 min-h-[50px] rounded-xl font-bold text-base text-[#1E2229] bg-[#c4a323] hover:bg-[#b3921b] transition-colors shadow-md text-center"
+              >
+                <span>Baufinanzierung berechnen</span>
+                <ArrowRight className="w-4 h-4 shrink-0" />
+              </a>
+              <a
+                href="#kontakt"
+                className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 min-h-[46px] rounded-xl font-semibold text-sm text-white bg-white/10 hover:bg-white/15 border border-white/20 transition-colors text-center"
+              >
+                <span>Erstgespräch vereinbaren</span>
+              </a>
+            </div>
           </div>
         </div>
 
-        {/* 4 Core Service Cards (Baufi24-like clarity & structured cards) */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {services.map((srv) => {
+        {/* Weitere Leistungen: kompakt, ruhig, ohne Badge-Inflation */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          {secondaryServices.map((srv) => {
             const Icon = srv.icon;
-            const isHighlight = srv.id === 'finanzierungen';
-
             return (
               <div
                 key={srv.id}
-                className={`rounded-2xl p-7 sm:p-8 flex flex-col justify-between transition-all duration-200 border ${
-                  isHighlight
-                    ? 'bg-gradient-to-br from-white to-[#c4a323]/5 border-[#c4a323] shadow-lg ring-1 ring-[#c4a323]/30'
-                    : 'bg-[#F8F9FA] border-gray-200/90 hover:border-gray-300 hover:shadow-md'
-                }`}
+                className="rounded-2xl p-6 bg-[#F8F9FA] border border-gray-200 hover:border-[#c4a323]/60 transition-colors flex flex-col justify-between"
               >
                 <div>
-                  {/* Top card header with badge & icon */}
-                  <div className="flex items-center justify-between gap-3 mb-6">
-                    <div className="flex items-center gap-3">
-                      <div className="w-12 h-12 rounded-xl bg-[#1E2229] text-[#c4a323] flex items-center justify-center shadow-xs">
-                        <Icon className="w-6 h-6" />
-                      </div>
-                      <div>
-                        <span className="text-xs font-bold uppercase tracking-wider text-gray-700">
-                          {srv.subtitle}
-                        </span>
-                        <h3 className="text-xl sm:text-2xl font-black text-[#1E2229]">
-                          {srv.title}
-                        </h3>
-                      </div>
+                  <div className="flex items-center gap-3 mb-4">
+                    <div className="w-10 h-10 rounded-lg bg-[#1E2229] text-[#c4a323] flex items-center justify-center shrink-0">
+                      <Icon className="w-5 h-5" />
                     </div>
-                    <span className={`px-2.5 py-1 rounded-md text-xs font-bold tracking-tight shrink-0 ${srv.badgeColor}`}>
-                      {srv.badge}
-                    </span>
+                    <div className="min-w-0">
+                      <span className="text-xs font-semibold text-[#5a6270] block truncate">
+                        {srv.subtitle}
+                      </span>
+                      <h3 className="text-lg font-bold text-[#1E2229] leading-snug">
+                        {srv.title}
+                      </h3>
+                    </div>
                   </div>
 
-                  {/* Description */}
-                  <p className="text-sm text-gray-700 leading-relaxed mb-6 font-normal">
+                  <p className="text-sm text-[#374151] leading-relaxed mb-5">
                     {srv.description}
                   </p>
-
-                  {/* Highlights Checklist */}
-                  <div className="space-y-2.5 mb-8 border-t border-gray-200/60 pt-5">
-                    {srv.highlights.map((h, idx) => (
-                      <div key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm text-gray-800">
-                        <Check className="w-4 h-4 text-[#c4a323] shrink-0 mt-0.5" />
-                        <span className="font-medium">{h}</span>
-                      </div>
-                    ))}
-                  </div>
                 </div>
 
-                {/* Bottom CTA for each card */}
-                <div className="pt-4 border-t border-gray-200/80 flex items-center justify-between">
-                  <a
-                    href={srv.ctaHref}
-                    className={`inline-flex items-center gap-2 text-sm font-bold transition-all ${
-                      isHighlight
-                        ? 'px-5 py-2.5 rounded-lg bg-[#c4a323] text-[#1E2229] hover:bg-[#b3921b] shadow-xs'
-                        : 'text-[#1E2229] hover:text-[#c4a323]'
-                    }`}
-                  >
-                    <span>{srv.ctaText}</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </a>
-
-                  <span className="text-xs text-gray-600 font-medium flex items-center gap-1">
-                    <FileCheck className="w-3.5 h-3.5 text-[#c4a323]" />
-                    Direkt & unverbindlich
-                  </span>
-                </div>
-
+                <a
+                  href={srv.ctaHref}
+                  className="inline-flex items-center gap-1.5 text-sm font-bold text-[#1E2229] hover:text-[#9c8016] transition-colors pt-3 border-t border-gray-200/80 min-h-[40px]"
+                >
+                  <span>{srv.ctaText}</span>
+                  <ArrowRight className="w-4 h-4 shrink-0" />
+                </a>
               </div>
             );
           })}
         </div>
-
       </div>
     </section>
   );

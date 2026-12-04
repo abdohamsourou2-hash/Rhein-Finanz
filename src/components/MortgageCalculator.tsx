@@ -1,24 +1,35 @@
 import { useState, useMemo, FormEvent } from 'react';
-import { Calculator, ArrowRight, ShieldCheck, TrendingDown, Clock, Percent, Euro, CheckCircle2, MessageSquare, Phone } from 'lucide-react';
+import {
+  ArrowRight,
+  Clock,
+  CheckCircle2,
+  MessageSquare,
+  Phone,
+} from 'lucide-react';
 import { submitLeadForm } from '../utils/formSubmit';
+import { SITE_CONFIG } from '../config/siteConfig';
+import { ActiveModal } from '../types';
 
-export default function MortgageCalculator() {
+interface MortgageCalculatorProps {
+  onOpenModal?: (modal: ActiveModal) => void;
+}
+
+export default function MortgageCalculator({ onOpenModal }: MortgageCalculatorProps) {
   const [purchasePrice, setPurchasePrice] = useState<number>(350000);
   const [equity, setEquity] = useState<number>(50000);
   const [repaymentRate, setRepaymentRate] = useState<number>(2.0); // 2% Tilgung
   const [interestPeriod, setInterestPeriod] = useState<number>(10); // 10 Jahre
 
-  // Current market indicative interest rates for Rhein-Sieg / NRW
+  // Indicative market interest rates for Rhein-Sieg / NRW
   const interestRate = useMemo(() => {
-    // Basic LTV calculation
     const loan = Math.max(10000, purchasePrice - equity);
     const ltv = loan / purchasePrice;
-    
+
     let baseRate = interestPeriod === 10 ? 3.42 : 3.68;
     if (ltv <= 0.8) {
-      baseRate -= 0.15; // lower rate for >20% equity
+      baseRate -= 0.15;
     } else if (ltv > 0.95) {
-      baseRate += 0.25; // higher rate for <5% equity
+      baseRate += 0.25;
     }
     return Number(baseRate.toFixed(2));
   }, [purchasePrice, equity, interestPeriod]);
@@ -47,38 +58,39 @@ export default function MortgageCalculator() {
   }, [loanAmount, monthlyRate, interestRate, interestPeriod]);
 
   return (
-    <section id="zinsrechner" className="py-16 lg:py-20 bg-white border-b border-gray-200 scroll-mt-20">
+    <section
+      id="zinsrechner"
+      className="py-14 sm:py-18 lg:py-20 bg-white border-b border-gray-200 scroll-mt-20"
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        {/* Section Header - Baufi24 inspired */}
-        <div className="max-w-3xl mx-auto text-center space-y-3 mb-12">
-          <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#c4a323]/20 text-[#1E2229] border border-[#c4a323]/50 text-xs font-bold tracking-wide uppercase shadow-xs">
-            <TrendingDown className="w-3.5 h-3.5 text-[#c4a323]" />
-            <span>100% Kostenloser Online-Zinscheck</span>
-          </div>
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-[#1E2229] tracking-tight">
-            Kostenloser Baufinanzierungsrechner
+        {/* Section Header */}
+        <div className="max-w-3xl mx-auto text-center space-y-3 mb-10">
+          <p className="text-sm font-semibold uppercase tracking-wider text-[#9c8016]">
+            Kostenloser Online-Zinscheck
+          </p>
+          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-[#1E2229] tracking-tight">
+            Baufinanzierungsrechner
           </h2>
-          <p className="text-gray-600 text-base sm:text-lg max-w-2xl mx-auto">
-            Berechnen Sie in <strong>unter 30 Sekunden</strong> Ihre ideale Monatsrate, vergleichen Sie Zinsen aus über 400 Banken und sichern Sie sich Top-Konditionen – völlig kostenfrei & ohne Schufa-Eintrag.
+          <p className="text-[#374151] text-base sm:text-lg max-w-2xl mx-auto">
+            Berechnen Sie in 30 Sekunden Ihre voraussichtliche Monatsrate und starten Sie eine unverbindliche, Schufa-neutrale Konditionsanfrage aus über 400 Darlehensgebern.
           </p>
         </div>
 
         {/* Calculator Main Box */}
-        <div className="max-w-5xl mx-auto bg-[#F8F9FA] rounded-2xl border border-gray-200/90 shadow-lg overflow-hidden">
-          
+        <div className="max-w-5xl mx-auto bg-[#F8F9FA] rounded-2xl border border-gray-200 shadow-lg overflow-hidden">
           <div className="grid grid-cols-1 lg:grid-cols-12">
-            
             {/* Left Column: Sliders and Inputs */}
-            <div className="lg:col-span-7 p-6 sm:p-8 space-y-6 bg-white border-b lg:border-b-0 lg:border-r border-gray-200">
-              
+            <div className="lg:col-span-7 p-5 sm:p-8 space-y-6 bg-white border-b lg:border-b-0 lg:border-r border-gray-200">
               {/* Kaufpreis Slider */}
               <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <label htmlFor="kaufpreis-range" className="text-xs font-bold uppercase tracking-wider text-gray-700">
+                <div className="flex items-center justify-between gap-2">
+                  <label
+                    htmlFor="kaufpreis-range"
+                    className="text-sm font-bold text-[#1E2229]"
+                  >
                     Kaufpreis / Gesamtkosten
                   </label>
-                  <span className="text-base font-black text-[#1E2229]">
+                  <span className="text-base sm:text-lg font-black text-[#1E2229] whitespace-nowrap">
                     {purchasePrice.toLocaleString('de-DE')} €
                   </span>
                 </div>
@@ -89,10 +101,16 @@ export default function MortgageCalculator() {
                   max="1200000"
                   step="10000"
                   value={purchasePrice}
-                  onChange={(e) => setPurchasePrice(Number(e.target.value))}
-                  className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-[#c4a323]"
+                  onChange={(e) => {
+                    const nextPrice = Number(e.target.value);
+                    setPurchasePrice(nextPrice);
+                    if (equity > nextPrice * 0.6) {
+                      setEquity(Math.round((nextPrice * 0.6) / 5000) * 5000);
+                    }
+                  }}
+                  className="w-full h-2.5 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-[#c4a323]"
                 />
-                <div className="flex justify-between text-[11px] text-gray-500 font-medium">
+                <div className="flex justify-between text-xs text-[#5a6270] font-medium">
                   <span>100.000 €</span>
                   <span>600.000 €</span>
                   <span>1.200.000 €</span>
@@ -101,11 +119,14 @@ export default function MortgageCalculator() {
 
               {/* Eigenkapital Slider */}
               <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <label htmlFor="eigenkapital-range" className="text-xs font-bold uppercase tracking-wider text-gray-700">
+                <div className="flex items-center justify-between gap-2">
+                  <label
+                    htmlFor="eigenkapital-range"
+                    className="text-sm font-bold text-[#1E2229]"
+                  >
                     Vorhandenes Eigenkapital
                   </label>
-                  <span className="text-base font-black text-[#c4a323]">
+                  <span className="text-base sm:text-lg font-black text-[#9c8016] whitespace-nowrap">
                     {equity.toLocaleString('de-DE')} €
                   </span>
                 </div>
@@ -117,10 +138,10 @@ export default function MortgageCalculator() {
                   step="5000"
                   value={equity}
                   onChange={(e) => setEquity(Number(e.target.value))}
-                  className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-[#c4a323]"
+                  className="w-full h-2.5 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-[#c4a323]"
                 />
-                <div className="flex justify-between text-[11px] text-gray-500 font-medium">
-                  <span>0 € (Vollfinanzierung möglich)</span>
+                <div className="flex justify-between text-xs text-[#5a6270] font-medium">
+                  <span>0 € (je nach Bonität möglich)</span>
                   <span>{Math.round(purchasePrice * 0.6).toLocaleString('de-DE')} €</span>
                 </div>
               </div>
@@ -128,9 +149,9 @@ export default function MortgageCalculator() {
               {/* Tilgungssatz Selection */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-bold uppercase tracking-wider text-gray-700">
+                  <span className="text-sm font-bold text-[#1E2229]">
                     Anfängliche Tilgung p.a.
-                  </label>
+                  </span>
                   <span className="text-sm font-bold text-[#1E2229]">
                     {repaymentRate.toFixed(1)} %
                   </span>
@@ -141,10 +162,10 @@ export default function MortgageCalculator() {
                       key={rate}
                       type="button"
                       onClick={() => setRepaymentRate(rate)}
-                      className={`py-2 px-3 text-xs font-bold rounded-lg border transition-all ${
+                      className={`py-2.5 px-2 min-h-[44px] text-sm font-bold rounded-xl border transition-all cursor-pointer ${
                         repaymentRate === rate
                           ? 'border-[#c4a323] bg-[#c4a323]/15 text-[#1E2229] ring-1 ring-[#c4a323]'
-                          : 'border-gray-200 bg-white text-gray-700 hover:border-gray-300'
+                          : 'border-gray-200 bg-white text-[#374151] hover:border-gray-300'
                       }`}
                     >
                       {rate.toFixed(1)} %
@@ -156,9 +177,9 @@ export default function MortgageCalculator() {
               {/* Zinsbindung Selection */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-bold uppercase tracking-wider text-gray-700">
+                  <span className="text-sm font-bold text-[#1E2229]">
                     Gewünschte Zinsbindung
-                  </label>
+                  </span>
                   <span className="text-sm font-bold text-[#1E2229]">
                     {interestPeriod} Jahre
                   </span>
@@ -169,13 +190,13 @@ export default function MortgageCalculator() {
                       key={period}
                       type="button"
                       onClick={() => setInterestPeriod(period)}
-                      className={`py-2.5 px-4 text-xs font-bold rounded-lg border flex items-center justify-center gap-2 transition-all ${
+                      className={`py-2.5 px-4 min-h-[44px] text-sm font-bold rounded-xl border flex items-center justify-center gap-2 transition-all cursor-pointer ${
                         interestPeriod === period
                           ? 'border-[#c4a323] bg-[#1E2229] text-white shadow-xs'
-                          : 'border-gray-200 bg-white text-gray-700 hover:border-gray-300'
+                          : 'border-gray-200 bg-white text-[#374151] hover:border-gray-300'
                       }`}
                     >
-                      <Clock className="w-3.5 h-3.5" />
+                      <Clock className="w-4 h-4 shrink-0" />
                       <span>{period} Jahre fest</span>
                     </button>
                   ))}
@@ -183,22 +204,22 @@ export default function MortgageCalculator() {
               </div>
 
               {/* Trust Info */}
-              <div className="pt-2 flex items-center gap-2 text-xs text-gray-600 bg-gray-50 p-3 rounded-lg border border-gray-200">
-                <CheckCircle2 className="w-4 h-4 text-[#c4a323] shrink-0" />
-                <span>Echte Kreditangebote aus über 400 Partnerbanken und eigener Kreditentscheidung.</span>
+              <div className="flex items-start gap-2.5 text-sm text-[#374151] bg-[#F8F9FA] p-3.5 rounded-xl border border-gray-200">
+                <CheckCircle2 className="w-4 h-4 text-[#9c8016] shrink-0 mt-0.5" />
+                <span>
+                  Vergleich aus über 400 Darlehensgebern inklusive KfW-Fördermitteln.
+                </span>
               </div>
-
             </div>
 
             {/* Right Column: Live Result Box */}
             <div className="lg:col-span-5 p-6 sm:p-8 bg-[#1E2229] text-white flex flex-col justify-between">
-              
               <div className="space-y-5">
                 <div className="flex items-center justify-between border-b border-gray-700 pb-3">
-                  <span className="text-xs font-bold uppercase tracking-wider text-[#c4a323]">
-                    Ihre persönliche Monatsrate
+                  <span className="text-sm font-bold uppercase tracking-wider text-[#e2c248]">
+                    Ihre Orientierungsrate
                   </span>
-                  <span className="text-xs px-2 py-0.5 rounded bg-[#c4a323]/20 text-[#c4a323] font-semibold">
+                  <span className="text-xs px-2.5 py-1 rounded bg-[#c4a323]/20 text-[#e2c248] font-semibold">
                     Live-Berechnung
                   </span>
                 </div>
@@ -207,27 +228,37 @@ export default function MortgageCalculator() {
                 <div>
                   <div className="text-3xl sm:text-4xl font-black text-white tracking-tight">
                     ca. {monthlyRate.toLocaleString('de-DE')} €
-                    <span className="text-sm font-semibold text-gray-400 block mt-0.5">pro Monat</span>
+                    <span className="text-sm font-medium text-gray-300 block mt-1">
+                      monatliche Rate (Orientierungswert)
+                    </span>
                   </div>
                 </div>
 
                 {/* Detailed Key Figures */}
-                <div className="space-y-2.5 text-xs text-gray-300 border-t border-gray-800 pt-4">
-                  <div className="flex justify-between">
-                    <span className="text-gray-400">Nettodarlehensbetrag:</span>
-                    <span className="font-bold text-white">{loanAmount.toLocaleString('de-DE')} €</span>
+                <div className="space-y-2.5 text-sm text-gray-200 border-t border-gray-700 pt-4">
+                  <div className="flex justify-between gap-2">
+                    <span className="text-gray-300">Nettodarlehensbetrag:</span>
+                    <span className="font-bold text-white">
+                      {loanAmount.toLocaleString('de-DE')} €
+                    </span>
                   </div>
-                  <div className="flex justify-between">
-                    <span className="text-gray-400">Gebundener Sollzins p.a.:</span>
-                    <span className="font-bold text-[#c4a323]">ab {interestRate.toFixed(2)} %</span>
+                  <div className="flex justify-between gap-2">
+                    <span className="text-gray-300">Gebundener Sollzins p.a.:</span>
+                    <span className="font-bold text-[#e2c248]">
+                      ab {interestRate.toFixed(2).replace('.', ',')} %
+                    </span>
                   </div>
-                  <div className="flex justify-between">
-                    <span className="text-gray-400">Effektiver Jahreszins:</span>
-                    <span className="font-bold text-white">ab {(interestRate + 0.05).toFixed(2)} %</span>
+                  <div className="flex justify-between gap-2">
+                    <span className="text-gray-300">Effektiver Jahreszins:</span>
+                    <span className="font-bold text-white">
+                      ab {(interestRate + 0.05).toFixed(2).replace('.', ',')} %
+                    </span>
                   </div>
-                  <div className="flex justify-between">
-                    <span className="text-gray-400">Restschuld nach {interestPeriod} Jahren:</span>
-                    <span className="font-bold text-white">ca. {remainingDebt.toLocaleString('de-DE')} €</span>
+                  <div className="flex justify-between gap-2">
+                    <span className="text-gray-300">Restschuld nach {interestPeriod} Jahren:</span>
+                    <span className="font-bold text-white">
+                      ca. {remainingDebt.toLocaleString('de-DE')} €
+                    </span>
                   </div>
                 </div>
               </div>
@@ -236,42 +267,44 @@ export default function MortgageCalculator() {
               <div className="mt-8 space-y-3">
                 <a
                   href="#baufi-anfrage"
-                  className="shimmer-btn w-full inline-flex items-center justify-center gap-2 py-3.5 px-4 rounded-xl font-bold text-sm text-[#1E2229] bg-[#c4a323] hover:bg-[#b3921b] transition-all shadow-md active:scale-98 text-center"
+                  className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-4 min-h-[48px] rounded-xl font-bold text-sm sm:text-base text-[#1E2229] bg-[#c4a323] hover:bg-[#b3921b] transition-colors shadow-md text-center"
                 >
-                  <span>Dieses Angebot unverbindlich anfragen</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <span>Echte Konditionen anfragen</span>
+                  <ArrowRight className="w-4 h-4 shrink-0" />
                 </a>
 
                 <a
                   href={`https://wa.me/4922258305776?text=${encodeURIComponent(
-                    `Hallo Rhein-Finanz, ich habe im Baufinanzierungsrechner folgende Eckdaten berechnet:\n- Kaufpreis: ${purchasePrice.toLocaleString('de-DE')} €\n- Eigenkapital: ${equity.toLocaleString('de-DE')} €\n- Monatsrate: ca. ${monthlyRate.toLocaleString('de-DE')} €\nBitte prüfen Sie dieses Vorhaben für mich.`
+                    `Hallo Herr Hussein, ich habe im Baufinanzierungsrechner folgende Eckdaten berechnet:\n- Kaufpreis: ${purchasePrice.toLocaleString('de-DE')} €\n- Eigenkapital: ${equity.toLocaleString('de-DE')} €\n- Darlehen: ${loanAmount.toLocaleString('de-DE')} €\n- Orientierungsrate: ca. ${monthlyRate.toLocaleString('de-DE')} €/Monat\nBitte prüfen Sie dieses Vorhaben unverbindlich für mich.`
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="shimmer-btn w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl font-bold text-xs text-white bg-[#25D366] hover:bg-[#20ba59] transition-all text-center"
+                  className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 min-h-[46px] rounded-xl font-semibold text-sm text-white bg-white/10 hover:bg-white/15 border border-white/20 transition-colors text-center"
                 >
-                  <MessageSquare className="w-4 h-4 fill-white" />
-                  <span>Konditionen via WhatsApp prüfen</span>
+                  <MessageSquare className="w-4 h-4 text-[#25D366] shrink-0" />
+                  <span>Per WhatsApp besprechen</span>
                 </a>
-
-                <div className="pt-2 text-[10px] text-gray-400 text-left leading-relaxed border-t border-white/10 space-y-1.5">
-                  <div className="p-2.5 rounded-lg bg-black/40 border border-white/10 text-[10px] text-gray-300 leading-normal">
-                    <strong className="text-[#c4a323] block font-bold mb-0.5">
-                      Repräsentatives Beispiel gem. § 17 Abs. 4 PAngV:
-                    </strong>
-                    Nettodarlehensbetrag: 250.000 €, Sollzinsbindung: 10 Jahre, gebundener Sollzinssatz: 3,42 % p.a., effektiver Jahreszins: 3,47 % p.a., anfängliche Tilgung: 2,00 % p.a., 120 monatliche Raten à 1.129,17 €, zu zahlender Gesamtbetrag nach 10 Jahren: 135.500,40 €, kalkulatorische Restschuld nach 10 Jahren: ca. 192.850 €. Darlehensvermittler: Rhein-Finanz, Inh. Hamo Hussein, Hauptstraße 68, 53340 Meckenheim. Bonität und grundbuchliche Besicherung vorausgesetzt.
-                  </div>
-                </div>
               </div>
-
             </div>
-
           </div>
-
         </div>
 
-        {/* Lead Collection Form directly underneath the Mortgage Calculator */}
-        <div id="baufi-anfrage" className="max-w-5xl mx-auto mt-10">
+        {/* Orientierungshinweis & PAngV-Beispiel (mind. 14px, abgestimmt auf 300.000 € Startwert) */}
+        <div className="max-w-5xl mx-auto mt-5 space-y-4">
+          <p className="text-sm sm:text-base font-medium text-[#1E2229] text-center bg-[#FAF6E8] border border-[#E6D69C] rounded-xl px-4 py-3">
+            Unverbindliche Orientierung in 30 Sekunden. Ihre echten Konditionen berechne ich Ihnen nach Prüfung Ihrer Unterlagen.
+          </p>
+
+          <div className="p-4 sm:p-5 rounded-xl bg-[#F8F9FA] border border-gray-200 text-sm text-[#374151] leading-relaxed">
+            <strong className="text-[#1E2229] block font-bold mb-1">
+              Repräsentatives Beispiel gemäß § 17 Abs. 4 PAngV (entsprechend der Standardeinstellung oben mit 350.000 € Kaufpreis und 50.000 € Eigenkapital):
+            </strong>
+            Nettodarlehensbetrag: 300.000 €, Sollzinsbindung: 10 Jahre, gebundener Sollzinssatz: 3,42 % p.a., effektiver Jahreszins: 3,47 % p.a., anfängliche Tilgung: 2,00 % p.a., 120 monatliche Raten à 1.355,00 €, zu zahlender Gesamtbetrag nach 10 Jahren: 162.600,00 €, kalkulatorische Restschuld nach 10 Jahren: ca. 228.580 €. Wenn Sie die Regler oben verändern, zeigt der Rechner eine unverbindliche Modellrechnung auf Basis Ihrer Eingaben. Darlehensvermittler: {SITE_CONFIG.companyName}, Inh. {SITE_CONFIG.ownerName}, {SITE_CONFIG.fullAddress}. Bonität und grundbuchliche Besicherung vorausgesetzt.
+          </div>
+        </div>
+
+        {/* Lead Collection Form directly underneath */}
+        <div id="baufi-anfrage" className="max-w-5xl mx-auto mt-10 scroll-mt-24">
           <BaufiLeadForm
             purchasePrice={purchasePrice}
             equity={equity}
@@ -279,9 +312,9 @@ export default function MortgageCalculator() {
             loanAmount={loanAmount}
             interestRate={interestRate}
             interestPeriod={interestPeriod}
+            onOpenModal={onOpenModal}
           />
         </div>
-
       </div>
     </section>
   );
@@ -294,6 +327,7 @@ interface BaufiLeadFormProps {
   loanAmount: number;
   interestRate: number;
   interestPeriod: number;
+  onOpenModal?: (modal: ActiveModal) => void;
 }
 
 function BaufiLeadForm({
@@ -302,14 +336,18 @@ function BaufiLeadForm({
   monthlyRate,
   loanAmount,
   interestRate,
-  interestPeriod
+  interestPeriod,
+  onOpenModal,
 }: BaufiLeadFormProps) {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [purpose, setPurpose] = useState('Kauf Immobilie (Eigennutzung)');
-  const [preferredContact, setPreferredContact] = useState<'Telefon' | 'WhatsApp' | 'E-Mail'>('WhatsApp');
+  const [preferredContact, setPreferredContact] = useState<
+    'Telefon' | 'WhatsApp' | 'E-Mail'
+  >('Telefon');
   const [note, setNote] = useState('');
+  const [privacyAccepted, setPrivacyAccepted] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -317,6 +355,10 @@ function BaufiLeadForm({
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!name || !phone || !email) return;
+    if (!privacyAccepted) {
+      setSubmitError('Bitte stimmen Sie den Datenschutzhinweisen zu.');
+      return;
+    }
 
     setSubmitError(null);
     setIsSubmitting(true);
@@ -347,36 +389,24 @@ function BaufiLeadForm({
 
   if (isSubmitted) {
     return (
-      <div className="bg-white rounded-2xl border-2 border-[#c4a323] p-8 text-center space-y-4 shadow-xl">
-        <div className="w-16 h-16 rounded-full bg-[#c4a323]/20 text-[#c4a323] flex items-center justify-center mx-auto">
-          <CheckCircle2 className="w-10 h-10" />
+      <div className="bg-white rounded-2xl border-2 border-[#c4a323] p-8 text-center space-y-4 shadow-lg">
+        <div className="w-14 h-14 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto">
+          <CheckCircle2 className="w-8 h-8" />
         </div>
         <h3 className="text-2xl font-black text-[#1E2229]">
           Vielen Dank, {name}!
         </h3>
-        <p className="text-gray-600 max-w-lg mx-auto text-sm">
-          Ihre Finanzierungsanfrage (Kaufpreis {purchasePrice.toLocaleString('de-DE')} €, Rate ca. {monthlyRate.toLocaleString('de-DE')} €/Monat) ist bei Rhein-Finanz in Meckenheim eingegangen. Wir melden uns umgehend via <strong>{preferredContact}</strong> bei Ihnen.
+        <p className="text-[#374151] max-w-lg mx-auto text-base leading-relaxed">
+          Ihre Finanzierungsanfrage (Kaufpreis {purchasePrice.toLocaleString('de-DE')} €, Darlehen {loanAmount.toLocaleString('de-DE')} €) ist bei {SITE_CONFIG.ownerName} eingegangen. Ich melde mich schnellstmöglich persönlich per <strong>{preferredContact}</strong> bei Ihnen.
         </p>
 
-        <div className="pt-4 flex flex-wrap items-center justify-center gap-3">
+        <div className="pt-3 flex flex-wrap items-center justify-center gap-3">
           <a
-            href={`https://wa.me/4922258305776?text=${encodeURIComponent(
-              `Hallo Rhein-Finanz, ich (${name}) habe soeben eine Finanzierungsanfrage für ${purchasePrice.toLocaleString('de-DE')} € gesendet. Ich freue mich auf Ihre Rückmeldung!`
-            )}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#25D366] hover:bg-[#20ba59] text-white font-bold text-sm shadow-md"
-          >
-            <MessageSquare className="w-4 h-4 fill-white" />
-            <span>Jetzt direkt im WhatsApp-Chat fortfahren</span>
-          </a>
-
-          <a
-            href="tel:022258305776"
-            className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#1E2229] hover:bg-black text-white font-bold text-sm"
+            href={SITE_CONFIG.phoneLandlineHref}
+            className="inline-flex items-center gap-2 px-5 py-3 min-h-[46px] rounded-xl bg-[#1E2229] hover:bg-black text-white font-semibold text-sm"
           >
             <Phone className="w-4 h-4 text-[#c4a323]" />
-            <span>02225 8305776 anrufen</span>
+            <span>{SITE_CONFIG.phoneLandlineDisplay} anrufen</span>
           </a>
         </div>
       </div>
@@ -384,185 +414,213 @@ function BaufiLeadForm({
   }
 
   return (
-    <div className="bg-white rounded-2xl border border-gray-200 shadow-xl overflow-hidden">
-      
+    <div className="bg-white rounded-2xl border border-gray-200 shadow-lg overflow-hidden">
       {/* Header Bar */}
-      <div className="bg-[#1E2229] text-white p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-[#1E2229] text-white p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <span className="text-xs uppercase font-bold tracking-wider text-[#c4a323] block">
-            Unverbindliche Konditionsprüfung
+          <span className="text-xs uppercase font-bold tracking-wider text-[#e2c248] block">
+            Schufa-neutrale Konditionsanfrage
           </span>
-          <h3 className="text-xl sm:text-2xl font-black text-white tracking-tight">
-            Finanzierungsangebot anfordern
+          <h3 className="text-xl sm:text-2xl font-black text-white tracking-tight mt-0.5">
+            Persönliches Finanzierungsangebot anfordern
           </h3>
-          <p className="text-xs text-gray-300 mt-1">
-            Erhalten Sie ein konkretes, maßgeschneidertes Darlehensangebot aus über 400 Bankpartnern oder durch unsere direkte Vergabe.
+          <p className="text-sm text-gray-300 mt-1">
+            Ich prüfe Ihre Eckdaten persönlich und vergleiche passende Angebote aus über 400 Darlehensgebern.
           </p>
         </div>
 
         {/* Dynamic Summary Chip */}
-        <div className="bg-white/10 border border-white/15 rounded-xl p-3 shrink-0 text-left sm:text-right">
-          <span className="text-[11px] uppercase tracking-wider text-gray-400 block font-medium">Berechnete Rate</span>
-          <span className="text-xl font-black text-[#c4a323]">ca. {monthlyRate.toLocaleString('de-DE')} €</span>
-          <span className="text-[11px] text-gray-300 block">Darlehen: {loanAmount.toLocaleString('de-DE')} €</span>
+        <div className="bg-white/10 border border-white/15 rounded-xl p-3.5 shrink-0 text-left sm:text-right">
+          <span className="text-xs uppercase tracking-wider text-gray-300 block font-medium">
+            Orientierungsrate
+          </span>
+          <span className="text-xl font-black text-[#e2c248]">
+            ca. {monthlyRate.toLocaleString('de-DE')} €
+          </span>
+          <span className="text-xs text-gray-200 block">
+            Darlehen: {loanAmount.toLocaleString('de-DE')} €
+          </span>
         </div>
       </div>
 
       {/* Form Body */}
-      <form onSubmit={handleSubmit} className="p-6 sm:p-8 space-y-6">
-        
+      <form onSubmit={handleSubmit} className="p-5 sm:p-8 space-y-5">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          
-          {/* Vorhaben */}
           <div className="space-y-1.5 sm:col-span-2 lg:col-span-1">
-            <label className="text-xs font-bold text-gray-700 block">
+            <label
+              htmlFor="baufi-purpose"
+              className="text-sm font-semibold text-[#1E2229] block"
+            >
               Ihr Vorhaben
             </label>
             <select
+              id="baufi-purpose"
               value={purpose}
               onChange={(e) => setPurpose(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 bg-gray-50 focus:bg-white focus:ring-2 focus:ring-[#c4a323] focus:border-transparent text-sm font-medium text-gray-900"
+              className="w-full px-3.5 py-2.5 min-h-[46px] rounded-xl border border-gray-300 bg-[#F8F9FA] focus:bg-white focus:ring-2 focus:ring-[#c4a323] focus:border-transparent text-base sm:text-sm font-medium text-[#1E2229]"
             >
-              <option value="Kauf Immobilie (Eigennutzung)">Kauf Immobilie (Eigennutzung)</option>
-              <option value="Kauf Immobilie (Kapitalanlage)">Kauf Immobilie (Kapitalanlage)</option>
-              <option value="Neubau / Grundstück">Neubau / Grundstückskauf</option>
-              <option value="Anschlussfinanzierung / Umschuldung">Anschlussfinanzierung / Umschuldung</option>
+              <option value="Kauf Immobilie (Eigennutzung)">Kauf (Eigennutzung)</option>
+              <option value="Kauf Immobilie (Kapitalanlage)">Kauf (Kapitalanlage)</option>
+              <option value="Neubau / Grundstück">Neubau / Grundstück</option>
+              <option value="Anschlussfinanzierung / Umschuldung">Anschlussfinanzierung</option>
               <option value="Modernisierung / Sanierung">Modernisierung / Sanierung</option>
             </select>
           </div>
 
-          {/* Name */}
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-gray-700 block">
-              Vollständiger Name *
+            <label
+              htmlFor="baufi-name"
+              className="text-sm font-semibold text-[#1E2229] block"
+            >
+              Ihr Name *
             </label>
             <input
+              id="baufi-name"
               type="text"
               required
-              placeholder="z.B. Max Mustermann"
+              autoComplete="name"
+              placeholder="Vor- und Nachname"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 bg-gray-50 focus:bg-white focus:ring-2 focus:ring-[#c4a323] focus:border-transparent text-sm text-gray-900"
+              className="w-full px-3.5 py-2.5 min-h-[46px] rounded-xl border border-gray-300 bg-[#F8F9FA] focus:bg-white focus:ring-2 focus:ring-[#c4a323] focus:border-transparent text-base sm:text-sm text-[#1E2229]"
             />
           </div>
 
-          {/* Telefonnummer */}
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-gray-700 block">
+            <label
+              htmlFor="baufi-phone"
+              className="text-sm font-semibold text-[#1E2229] block"
+            >
               Telefonnummer *
             </label>
             <input
+              id="baufi-phone"
               type="tel"
               required
-              placeholder="z.B. 0177 1234567"
+              autoComplete="tel"
+              placeholder="z. B. 0177 1234567"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 bg-gray-50 focus:bg-white focus:ring-2 focus:ring-[#c4a323] focus:border-transparent text-sm text-gray-900"
+              className="w-full px-3.5 py-2.5 min-h-[46px] rounded-xl border border-gray-300 bg-[#F8F9FA] focus:bg-white focus:ring-2 focus:ring-[#c4a323] focus:border-transparent text-base sm:text-sm text-[#1E2229]"
             />
           </div>
 
-          {/* E-Mail */}
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-gray-700 block">
+            <label
+              htmlFor="baufi-email"
+              className="text-sm font-semibold text-[#1E2229] block"
+            >
               E-Mail-Adresse *
             </label>
             <input
+              id="baufi-email"
               type="email"
               required
-              placeholder="ihre-email@beispiel.de"
+              autoComplete="email"
+              placeholder="name@beispiel.de"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 bg-gray-50 focus:bg-white focus:ring-2 focus:ring-[#c4a323] focus:border-transparent text-sm text-gray-900"
+              className="w-full px-3.5 py-2.5 min-h-[46px] rounded-xl border border-gray-300 bg-[#F8F9FA] focus:bg-white focus:ring-2 focus:ring-[#c4a323] focus:border-transparent text-base sm:text-sm text-[#1E2229]"
             />
           </div>
 
-          {/* Bevorzugter Kontaktkanal */}
           <div className="space-y-1.5 sm:col-span-2">
-            <label className="text-xs font-bold text-gray-700 block">
-              Wie möchten Sie kontaktiert werden?
-            </label>
+            <span className="text-sm font-semibold text-[#1E2229] block">
+              Bevorzugter Kontaktweg
+            </span>
             <div className="grid grid-cols-3 gap-2">
-              {(['WhatsApp', 'Telefon', 'E-Mail'] as const).map((method) => (
+              {(['Telefon', 'WhatsApp', 'E-Mail'] as const).map((method) => (
                 <button
                   key={method}
                   type="button"
                   onClick={() => setPreferredContact(method)}
-                  className={`py-2 px-3 text-xs font-bold rounded-lg border transition-all ${
+                  className={`py-2.5 px-2 min-h-[46px] text-sm font-semibold rounded-xl border transition-all cursor-pointer ${
                     preferredContact === method
                       ? 'border-[#c4a323] bg-[#c4a323]/15 text-[#1E2229] ring-1 ring-[#c4a323]'
-                      : 'border-gray-200 bg-white text-gray-700 hover:border-gray-300'
+                      : 'border-gray-200 bg-white text-[#374151] hover:border-gray-300'
                   }`}
                 >
-                  {method === 'WhatsApp' ? '💬 WhatsApp' : method === 'Telefon' ? '📞 Telefonanruf' : '✉️ E-Mail'}
+                  {method}
                 </button>
               ))}
             </div>
           </div>
-
         </div>
 
         {/* Notiz */}
         <div className="space-y-1.5">
-          <label className="text-xs font-bold text-gray-700 block">
-            Ihre Anmerkung oder Wunschtermin (optional)
+          <label
+            htmlFor="baufi-note"
+            className="text-sm font-semibold text-[#1E2229] block"
+          >
+            Kurzer Hinweis oder Wunschtermin (optional)
           </label>
           <textarea
+            id="baufi-note"
             rows={2}
-            placeholder="Gibt es Besonderheiten (z.B. Besichtigungstermin steht bevor, Sanierungsbudget, etc.)?"
+            placeholder="z. B. Besichtigungstermin steht bevor, Besonderheiten zum Objekt oder zur Beschäftigung"
             value={note}
             onChange={(e) => setNote(e.target.value)}
-            className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 bg-gray-50 focus:bg-white focus:ring-2 focus:ring-[#c4a323] focus:border-transparent text-sm text-gray-900"
+            className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 bg-[#F8F9FA] focus:bg-white focus:ring-2 focus:ring-[#c4a323] focus:border-transparent text-base sm:text-sm text-[#1E2229]"
           />
         </div>
 
+        {/* Einheitliche Datenschutz-Einwilligung */}
+        <label className="flex items-start gap-3 cursor-pointer">
+          <input
+            type="checkbox"
+            required
+            checked={privacyAccepted}
+            onChange={(e) => setPrivacyAccepted(e.target.checked)}
+            className="mt-1 w-4 h-4 rounded border-gray-300 text-[#c4a323] focus:ring-[#c4a323] shrink-0"
+          />
+          <span className="text-sm text-[#4A505C] leading-relaxed">
+            Ich stimme zu, dass meine Angaben zur Bearbeitung dieser unverbindlichen Finanzierungsanfrage verarbeitet werden. Informationen finden Sie in der{' '}
+            {onOpenModal ? (
+              <button
+                type="button"
+                onClick={() => onOpenModal('datenschutz')}
+                className="text-[#9c8016] font-semibold underline hover:text-[#1E2229] cursor-pointer"
+              >
+                Datenschutzerklärung
+              </button>
+            ) : (
+              <span className="font-semibold text-[#1E2229]">Datenschutzerklärung</span>
+            )}
+            . *
+          </span>
+        </label>
+
         {submitError && (
-          <div role="alert" className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs sm:text-sm text-red-800">
+          <div
+            role="alert"
+            className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-sm text-red-800"
+          >
             {submitError}
           </div>
         )}
 
-        {/* Submit & Secondary Actions */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 pt-2 border-t border-gray-100">
-          
+        {/* Submit & Uniform Microtext */}
+        <div className="space-y-3 pt-2 border-t border-gray-100">
           <button
             type="submit"
             id="submit-baufi-lead"
             disabled={isSubmitting}
-            className="shimmer-btn inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl font-bold text-sm text-[#1E2229] bg-[#c4a323] hover:bg-[#b3921b] transition-all shadow-md active:scale-98 disabled:opacity-75 cursor-pointer"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 min-h-[50px] rounded-xl font-bold text-base text-[#1E2229] bg-[#c4a323] hover:bg-[#b3921b] transition-colors shadow-md disabled:opacity-75 cursor-pointer"
           >
-            <span>{isSubmitting ? 'Wird übermittelt...' : 'Kostenloses Finanzierungsangebot anfordern'}</span>
-            <ArrowRight className="w-4 h-4" />
+            <span>
+              {isSubmitting
+                ? 'Anfrage wird gesendet…'
+                : 'Kostenloses Finanzierungsangebot anfordern'}
+            </span>
+            <ArrowRight className="w-4 h-4 shrink-0" />
           </button>
 
-          {/* Quick Direct Links */}
-          <div className="flex items-center gap-3 text-xs text-gray-600">
-            <span className="text-gray-400">Direktkontakt:</span>
-            <a
-              href="tel:022258305776"
-              className="font-bold text-[#1E2229] hover:text-[#c4a323] transition-colors flex items-center gap-1"
-            >
-              <Phone className="w-3.5 h-3.5 text-[#c4a323]" />
-              02225 8305776
-            </a>
-            <span className="text-gray-300">•</span>
-            <a
-              href="mailto:info@rheinfinanz.com"
-              className="text-gray-600 hover:text-[#1E2229] transition-colors"
-            >
-              info@rheinfinanz.com
-            </a>
-          </div>
-
+          <p className="text-sm text-[#4A505C]">
+            Kostenlos und unverbindlich. Ich melde mich schnellstmöglich persönlich bei Ihnen.
+          </p>
         </div>
-
-        {/* Privacy Note */}
-        <div className="flex items-center gap-2 text-[11px] text-gray-500 pt-1">
-          <ShieldCheck className="w-4 h-4 text-[#c4a323] shrink-0" />
-          <span>Ihre Daten werden vertraulich gemäß DSGVO behandelt und niemals an unbefugte Dritte weitergegeben. Keine Vorkosten, keine Verpflichtung.</span>
-        </div>
-
       </form>
-
     </div>
   );
 }

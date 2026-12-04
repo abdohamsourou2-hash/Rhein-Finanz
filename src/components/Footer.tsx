@@ -1,207 +1,221 @@
 import React from 'react';
-import { Phone, Smartphone, Mail, MapPin, ShieldCheck, MessageSquare } from 'lucide-react';
+import {
+  MapPin,
+  ShieldCheck,
+  CalendarClock,
+  FolderUp,
+  Briefcase,
+} from 'lucide-react';
 import { ActiveModal } from '../types';
+import { SITE_CONFIG } from '../config/siteConfig';
 
 interface FooterProps {
   onOpenModal: (modal: ActiveModal) => void;
   onOpenCookieSettings?: () => void;
   onOpenPortal?: (event?: React.MouseEvent) => void;
+  onOpenCareer?: (event?: React.MouseEvent) => void;
 }
 
-export default function Footer({ onOpenModal, onOpenCookieSettings, onOpenPortal }: FooterProps) {
+export default function Footer({
+  onOpenModal,
+  onOpenCookieSettings,
+  onOpenPortal,
+  onOpenCareer,
+}: FooterProps) {
+  const registerNumber = SITE_CONFIG.VERMITTLER_REGISTER_NUMMER.trim();
+
   return (
-    <footer className="bg-[#1E2229] text-white border-t border-[#c4a323]/30 pt-16 pb-24 lg:pb-16">
+    <footer className="bg-[#16191f] text-white border-t border-white/10 pt-14 pb-24 lg:pb-14">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        {/* Main Footer Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-gray-800">
-          
-          {/* Column 1: Brand & USP (5 cols) */}
+        {/* Main Footer Grid – alle Texte mind. 14px (text-sm) mit hohem Kontrast */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-10 border-b border-white/10">
+          {/* Column 1: Brand & Erlaubnis */}
           <div className="lg:col-span-5 space-y-4">
-            <div className="flex items-center gap-3.5">
+            <div className="flex items-center gap-3">
               <img
                 src="/logo.svg"
-                alt="Rhein-Finanz Emblem"
-                className="w-11 h-11 object-contain drop-shadow-sm shrink-0"
+                alt="Rhein-Finanz Logo"
+                className="w-10 h-10 object-contain shrink-0"
                 referrerPolicy="no-referrer"
               />
               <div>
-                <span className="text-2xl font-black tracking-tight text-white block">
+                <span className="text-xl font-black tracking-tight text-white block">
                   Rhein<span className="text-[#c4a323]">-</span>Finanz
                 </span>
-                <span className="text-xs font-bold uppercase tracking-widest text-[#c4a323]">
-                  Ihr Finanzpartner
+                <span className="text-sm font-semibold text-[#e2c248]">
+                  Inhaber {SITE_CONFIG.ownerName}
                 </span>
               </div>
             </div>
 
-            <p className="text-sm text-gray-300 leading-relaxed max-w-sm">
-              <strong className="text-white">Unabhängig statt hausgemacht.</strong> Als direkter Kreditgeber erstellen wir maßgeschneiderte Finanzierungskonzepte – ohne die starren bürokratischen Hürden klassischer Hausbanken.
+            <p className="text-sm text-gray-200 leading-relaxed max-w-md">
+              Persönliche Baufinanzierung, Privatkredite, Firmenkredite, Immobilienwertermittlung sowie Strom- und Gasvergleiche für Meckenheim, Bonn und den Rhein-Sieg-Kreis.
             </p>
 
-            <div className="flex items-center gap-2 text-xs text-gray-400">
-              <ShieldCheck className="w-4 h-4 text-[#c4a323]" />
-              <span>Über 15 Jahre Banken-Expertise & Zertifizierter Makler</span>
+            <div className="space-y-1.5 text-sm text-gray-200">
+              <div className="flex items-center gap-2">
+                <ShieldCheck className="w-4 h-4 text-[#e2c248] shrink-0" />
+                <span>Erlaubnis nach § 34i &amp; § 34c GewO</span>
+              </div>
+              {registerNumber && (
+                <div className="pl-6 text-sm text-gray-300">
+                  Vermittlerregister-Nr.: {registerNumber}
+                </div>
+              )}
             </div>
           </div>
 
-          {/* Column 2: Direct Contact & Location (4 cols) */}
+          {/* Column 2: Standort & Termine */}
           <div className="lg:col-span-4 space-y-3">
-            <h4 className="text-sm font-bold text-white uppercase tracking-wider border-b border-gray-800 pb-2">
-              Direktkontakt & Standort
+            <h4 className="text-sm font-bold text-white uppercase tracking-wider border-b border-white/10 pb-2">
+              Standort Meckenheim
             </h4>
 
-            <ul className="space-y-2.5 text-sm text-gray-300">
+            <ul className="space-y-3 text-sm text-gray-200">
               <li className="flex items-start gap-2.5">
-                <MapPin className="w-4 h-4 text-[#c4a323] shrink-0 mt-0.5" />
-                <span>Hauptstraße 68, 53340 Meckenheim</span>
+                <MapPin className="w-4 h-4 text-[#e2c248] shrink-0 mt-1" />
+                <span>{SITE_CONFIG.fullAddress}</span>
               </li>
               <li className="flex items-center gap-2.5">
-                <Phone className="w-4 h-4 text-[#c4a323] shrink-0" />
-                <a href="tel:022258305776" className="hover:text-[#c4a323] transition-colors">
-                  Festnetz: 02225 8305776
-                </a>
+                <CalendarClock className="w-4 h-4 text-[#e2c248] shrink-0" />
+                <span>{SITE_CONFIG.appointmentNote}</span>
               </li>
-              <li className="flex items-center gap-2.5">
-                <Smartphone className="w-4 h-4 text-[#c4a323] shrink-0" />
-                <a href="tel:01775169324" className="hover:text-[#c4a323] transition-colors">
-                  Mobil: 0177 5169324
-                </a>
-              </li>
-              <li className="flex items-center gap-2.5">
-                <MessageSquare className="w-4 h-4 text-[#25D366] shrink-0" />
-                <a 
-                  href="https://wa.me/4922258305776?text=Hallo%20Rhein-Finanz,%20ich%20habe%20eine%20Anfrage."
-                  target="_blank"
-                  rel="noopener noreferrer" 
-                  className="text-gray-300 hover:text-[#25D366] transition-colors"
+              <li>
+                <a
+                  href="#kontakt"
+                  className="inline-flex items-center font-semibold text-[#e2c248] hover:underline py-1"
                 >
-                  WhatsApp: 02225 8305776
-                </a>
-              </li>
-              <li className="flex items-center gap-2.5">
-                <Mail className="w-4 h-4 text-[#c4a323] shrink-0" />
-                <a href="mailto:info@rheinfinanz.com" className="hover:text-[#c4a323] transition-colors">
-                  info@rheinfinanz.com
+                  Zum Kontakt &amp; Rückruf-Formular →
                 </a>
               </li>
             </ul>
           </div>
 
-          {/* Column 3: Quick Navigation (3 cols) */}
+          {/* Column 3: Navigation, Kundenportal & Karriere */}
           <div className="lg:col-span-3 space-y-3">
-            <h4 className="text-sm font-bold text-white uppercase tracking-wider border-b border-gray-800 pb-2">
-              Leistungsbereiche
+            <h4 className="text-sm font-bold text-white uppercase tracking-wider border-b border-white/10 pb-2">
+              Leistungen &amp; Service
             </h4>
-            <ul className="space-y-2 text-xs text-gray-300">
+            <ul className="space-y-2.5 text-sm text-gray-200">
               <li>
-                <a href="#zinsrechner" className="hover:text-[#c4a323] transition-colors">
-                  • Baufinanzierungsrechner
-                </a>
-              </li>
-              <li>
-                <a href="#privatkredit" className="hover:text-[#c4a323] transition-colors font-semibold text-white">
-                  • Privatkredit & Umschuldung (Rechner)
-                </a>
-              </li>
-              <li>
-                <a href="#unternehmensfinanzierung" className="hover:text-[#c4a323] transition-colors font-semibold text-white">
-                  • Unternehmensfinanzierung & Firmenkredit
-                </a>
-              </li>
-              <li>
-                <a href="#strom-gas" className="hover:text-[#c4a323] transition-colors font-semibold text-white">
-                  • Strom- & Gasverträge (Bis 500 € sparen)
-                </a>
-              </li>
-              <li>
-                <a href="#wertrechner" className="hover:text-[#c4a323] transition-colors">
-                  • Immobilien-Wertrechner
-                </a>
-              </li>
-              <li>
-                <a href="#bankpartner" className="hover:text-[#c4a323] transition-colors">
-                  • Bankenvergleich (400+ Partner)
-                </a>
-              </li>
-              <li>
-                <a href="#leistungen" className="hover:text-[#c4a323] transition-colors">
-                  • Alle 4 Kernbereiche
+                <a
+                  href="#zinsrechner"
+                  className="hover:text-[#e2c248] transition-colors"
+                >
+                  Baufinanzierungsrechner
                 </a>
               </li>
               <li>
                 <a
+                  href="#wertrechner"
+                  className="hover:text-[#e2c248] transition-colors"
+                >
+                  Immobilienwert berechnen
+                </a>
+              </li>
+              <li>
+                <a
+                  href="#privatkredit"
+                  className="hover:text-[#e2c248] transition-colors"
+                >
+                  Privatkredit &amp; Umschuldung
+                </a>
+              </li>
+              <li>
+                <a
+                  href="#unternehmensfinanzierung"
+                  className="hover:text-[#e2c248] transition-colors"
+                >
+                  Firmenkredit &amp; Gewerbe
+                </a>
+              </li>
+              <li>
+                <a
+                  href="#strom-gas"
+                  className="hover:text-[#e2c248] transition-colors"
+                >
+                  Strom- &amp; Gastarife
+                </a>
+              </li>
+              <li>
+                <a
+                  href="#faq"
+                  className="hover:text-[#e2c248] transition-colors"
+                >
+                  Häufige Fragen (FAQ)
+                </a>
+              </li>
+              <li className="pt-2 border-t border-white/10">
+                <a
                   href="#/kundenportal"
                   onClick={onOpenPortal}
-                  className="hover:text-[#c4a323] transition-colors font-bold text-[#e8c760]"
+                  className="inline-flex items-center gap-2 font-semibold text-[#e2c248] hover:underline"
                 >
-                  • Kundenportal (Unterlagen hochladen)
+                  <FolderUp className="w-4 h-4 shrink-0" />
+                  <span>Kundenportal (Unterlagen senden)</span>
                 </a>
               </li>
               <li>
-                <a href="#partner-werden" className="hover:text-[#c4a323] transition-colors font-bold text-[#c4a323]">
-                  • Partner werden / Karriere
-                </a>
-              </li>
-              <li>
-                <a href="#ablauf" className="hover:text-[#c4a323] transition-colors">
-                  • Der 3-Schritte-Ablauf
+                <a
+                  href="#/karriere"
+                  onClick={onOpenCareer}
+                  className="inline-flex items-center gap-2 text-gray-200 hover:text-[#e2c248] transition-colors"
+                >
+                  <Briefcase className="w-4 h-4 text-[#e2c248] shrink-0" />
+                  <span>Karriere / Partner werden</span>
                 </a>
               </li>
             </ul>
           </div>
-
         </div>
 
-        {/* Bottom Bar: Copyright 2026 & Legal Modal Triggers */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-400">
+        {/* Bottom Bar: Copyright & Rechtliches (>=14px, hoher Kontrast) */}
+        <div className="pt-7 flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-gray-300">
           <div>
-            © 2026 Rhein-Finanz. Alle Rechte vorbehalten.
+            © {new Date().getFullYear()} {SITE_CONFIG.companyName} ·{' '}
+            {SITE_CONFIG.ownerName}
           </div>
 
-          {/* Functioning & prominent Modal Popups for Impressum, Datenschutz, Erstinformation & AGB */}
-          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 font-medium">
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 font-medium">
             <button
+              type="button"
               onClick={() => onOpenModal('impressum')}
-              className="text-gray-300 hover:text-[#c4a323] transition-colors underline underline-offset-4 cursor-pointer"
+              className="text-gray-200 hover:text-[#e2c248] transition-colors underline underline-offset-4 cursor-pointer min-h-[36px]"
             >
               Impressum
             </button>
-            <span className="text-gray-600">|</span>
             <button
+              type="button"
               onClick={() => onOpenModal('datenschutz')}
-              className="text-gray-300 hover:text-[#c4a323] transition-colors underline underline-offset-4 cursor-pointer"
+              className="text-gray-200 hover:text-[#e2c248] transition-colors underline underline-offset-4 cursor-pointer min-h-[36px]"
             >
               Datenschutzerklärung
             </button>
-            <span className="text-gray-600">|</span>
             <button
+              type="button"
               onClick={() => onOpenModal('erstinformation')}
-              className="text-gray-300 hover:text-[#c4a323] transition-colors underline underline-offset-4 cursor-pointer"
+              className="text-gray-200 hover:text-[#e2c248] transition-colors underline underline-offset-4 cursor-pointer min-h-[36px]"
             >
               Erstinformation (§ 34i/§ 34c)
             </button>
-            <span className="text-gray-600">|</span>
             <button
+              type="button"
               onClick={() => onOpenModal('agb')}
-              className="text-gray-300 hover:text-[#c4a323] transition-colors underline underline-offset-4 cursor-pointer"
+              className="text-gray-200 hover:text-[#e2c248] transition-colors underline underline-offset-4 cursor-pointer min-h-[36px]"
             >
-              AGB & Widerruf
+              AGB &amp; Widerruf
             </button>
             {onOpenCookieSettings && (
-              <>
-                <span className="text-gray-600">|</span>
-                <button
-                  onClick={onOpenCookieSettings}
-                  className="text-gray-300 hover:text-[#c4a323] transition-colors underline underline-offset-4 cursor-pointer"
-                >
-                  Cookie-Einstellungen
-                </button>
-              </>
+              <button
+                type="button"
+                onClick={onOpenCookieSettings}
+                className="text-gray-200 hover:text-[#e2c248] transition-colors underline underline-offset-4 cursor-pointer min-h-[36px]"
+              >
+                Cookie-Einstellungen
+              </button>
             )}
           </div>
         </div>
-
       </div>
     </footer>
   );
