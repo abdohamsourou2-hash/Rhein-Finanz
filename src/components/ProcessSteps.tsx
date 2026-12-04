@@ -117,7 +117,7 @@ export default function ProcessSteps({ onOpenPortal }: ProcessStepsProps) {
 
           <div className="flex flex-wrap items-center justify-center gap-3">
             <a
-              href="/kundenportal"
+              href="#/kundenportal"
               onClick={onOpenPortal}
               className="inline-flex items-center gap-2 px-6 py-3 rounded-lg font-bold text-sm text-[#1E2229] bg-[#c4a323] hover:bg-[#b3921b] transition-all whitespace-nowrap"
             >

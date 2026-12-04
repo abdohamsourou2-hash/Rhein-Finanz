@@ -30,7 +30,7 @@ export default function Header({ onOpenPortal }: HeaderProps) {
           {/* Top Right: Kundenportal, Direct Contact Numbers & WhatsApp */}
           <div className="flex items-center gap-3 sm:gap-4 text-xs font-semibold ml-auto">
             <a
-              href="/kundenportal"
+              href="#/kundenportal"
               onClick={onOpenPortal}
               className="flex items-center gap-1.5 text-[#e8c760] hover:text-white transition-colors font-bold whitespace-nowrap"
               title="Kundenportal öffnen und Finanzierungsunterlagen digital einreichen"
@@ -278,7 +278,7 @@ export default function Header({ onOpenPortal }: HeaderProps) {
           </div>
 
           <a
-            href="/kundenportal"
+            href="#/kundenportal"
             onClick={(e) => {
               setMobileMenuOpen(false);
               onOpenPortal(e);

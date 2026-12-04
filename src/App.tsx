@@ -24,12 +24,16 @@ const PORTAL_TITLE = 'Kundenportal – Unterlagen digital übermitteln | Rhein-F
 function isPortalLocation(): boolean {
   const path = window.location.pathname.toLowerCase().replace(/\/+$/, '');
   const hash = window.location.hash.toLowerCase();
+  const params = new URLSearchParams(window.location.search);
   return (
     path === '/kundenportal' ||
     path === '/portal' ||
     hash === '#/kundenportal' ||
     hash === '#kundenportal' ||
-    hash === '#/portal'
+    hash === '#/portal' ||
+    hash === '#portal' ||
+    params.get('portal') === '1' ||
+    params.get('page') === 'kundenportal'
   );
 }
 
@@ -56,11 +60,7 @@ export default function App() {
 
   const handleNavigatePortal = (event?: React.MouseEvent) => {
     if (event) event.preventDefault();
-    try {
-      window.history.pushState({}, '', '/kundenportal');
-    } catch {
-      window.location.hash = '#/kundenportal';
-    }
+    window.location.hash = '#/kundenportal';
     setIsPortalPage(true);
     window.scrollTo({ top: 0, behavior: 'instant' });
   };

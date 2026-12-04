@@ -131,7 +131,7 @@ export default function Footer({ onOpenModal, onOpenCookieSettings, onOpenPortal
               </li>
               <li>
                 <a
-                  href="/kundenportal"
+                  href="#/kundenportal"
                   onClick={onOpenPortal}
                   className="hover:text-[#c4a323] transition-colors font-bold text-[#e8c760]"
                 >

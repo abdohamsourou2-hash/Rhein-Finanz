@@ -10,6 +10,8 @@ import {
   Loader2,
   Phone,
   Plus,
+  Link2,
+  Check,
 } from 'lucide-react';
 import { ActiveModal } from '../types';
 
@@ -96,6 +98,25 @@ export default function CustomerPortal({
     name: string;
     totalFiles: number;
   } | null>(null);
+  const [linkCopied, setLinkCopied] = useState(false);
+
+  const handleCopyPortalLink = async () => {
+    const shareUrl = `${window.location.origin}/#/kundenportal`;
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+    } catch {
+      const textarea = document.createElement('textarea');
+      textarea.value = shareUrl;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+    }
+    setLinkCopied(true);
+    window.setTimeout(() => setLinkCopied(false), 2500);
+  };
 
   const fileInputRefs = useRef<Record<DocumentCategoryId, HTMLInputElement | null>>({
     personalausweis: null,
@@ -305,13 +326,38 @@ export default function CustomerPortal({
           <span>Zur Startseite</span>
         </button>
 
-        <a
-          href="tel:022258305776"
-          className="inline-flex items-center gap-1.5 text-[#1E2229]/75 hover:text-[#1E2229] transition-colors py-1.5 tabular-nums"
-        >
-          <Phone className="w-3.5 h-3.5 text-[#B89524]" />
-          <span>02225 8305776</span>
-        </a>
+        <div className="flex items-center gap-3 sm:gap-4">
+          <button
+            type="button"
+            onClick={handleCopyPortalLink}
+            className="inline-flex items-center gap-1.5 text-[#1E2229]/80 hover:text-[#1E2229] transition-colors cursor-pointer py-1.5"
+            title="Direkten Link zum Kundenportal kopieren"
+          >
+            {linkCopied ? (
+              <>
+                <Check className="w-3.5 h-3.5 text-emerald-600" />
+                <span className="text-emerald-700 font-semibold">Link kopiert</span>
+              </>
+            ) : (
+              <>
+                <Link2 className="w-3.5 h-3.5 text-[#B89524]" />
+                <span>Link kopieren</span>
+              </>
+            )}
+          </button>
+
+          <span aria-hidden="true" className="text-[#D4D0C5]">
+            ·
+          </span>
+
+          <a
+            href="tel:022258305776"
+            className="inline-flex items-center gap-1.5 text-[#1E2229]/75 hover:text-[#1E2229] transition-colors py-1.5 tabular-nums"
+          >
+            <Phone className="w-3.5 h-3.5 text-[#B89524]" />
+            <span>02225 8305776</span>
+          </a>
+        </div>
       </div>
 
       {/* Main Centered Portal Card (Matching mobile & web reference format) */}
