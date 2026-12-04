@@ -358,10 +358,7 @@ async function startServer() {
         ['Vor- und Nachname', name],
         ['E-Mail-Adresse', email],
         ['Anzahl Dateien', `${files.length} Datei(en) (${(totalBytes / (1024 * 1024)).toFixed(2).replace('.', ',')} MB)`],
-        ['Personalausweis', String(req.body?.Personalausweis || 'Keine Datei hochgeladen')],
-        ['Gehaltsabrechnungen', String(req.body?.Gehaltsabrechnungen || 'Keine Datei hochgeladen')],
-        ['Kontoauszüge', String(req.body?.Kontoauszüge || 'Keine Datei hochgeladen')],
-        ['Weitere Unterlagen', String(req.body?.['Weitere Unterlagen'] || 'Keine Datei hochgeladen')],
+        ['Hochgeladene Dateien', files.map((f) => `• ${f.originalname}`).join('\n')],
         ['Datenschutzhinweise', 'Zur Kenntnis genommen'],
         ['Eingegangen am', new Date().toLocaleString('de-DE', { timeZone: 'Europe/Berlin' })],
       ];

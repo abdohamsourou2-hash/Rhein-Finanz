@@ -9,7 +9,6 @@ import {
   AlertCircle,
   Loader2,
   Phone,
-  Plus,
   Link2,
   Check,
 } from 'lucide-react';
@@ -20,48 +19,9 @@ interface CustomerPortalProps {
   onOpenModal: (modal: ActiveModal) => void;
 }
 
-type DocumentCategoryId =
-  | 'personalausweis'
-  | 'gehaltsabrechnungen'
-  | 'kontoauszuege'
-  | 'weitere_unterlagen';
-
-interface DocumentCategory {
-  id: DocumentCategoryId;
-  title: string;
-  subtitle: string;
-  filePrefix: string;
-}
-
-const DOCUMENT_CATEGORIES: DocumentCategory[] = [
-  {
-    id: 'personalausweis',
-    title: 'Personalausweis',
-    subtitle: 'PDF, JPG oder PNG',
-    filePrefix: 'Personalausweis',
-  },
-  {
-    id: 'gehaltsabrechnungen',
-    title: 'Gehaltsabrechnungen',
-    subtitle: 'PDF, JPG oder PNG',
-    filePrefix: 'Gehaltsabrechnungen',
-  },
-  {
-    id: 'kontoauszuege',
-    title: 'Kontoauszüge',
-    subtitle: 'PDF, JPG oder PNG',
-    filePrefix: 'Kontoauszuege',
-  },
-  {
-    id: 'weitere_unterlagen',
-    title: 'Weitere Unterlagen',
-    subtitle: 'PDF, JPG oder PNG',
-    filePrefix: 'Weitere_Unterlagen',
-  },
-];
-
 const ALLOWED_EXTENSIONS = ['.pdf', '.jpg', '.jpeg', '.png'];
 const ALLOWED_MIME_TYPES = ['application/pdf', 'image/jpeg', 'image/png'];
+const MAX_FILES = 20;
 const MAX_TOTAL_BYTES = 25 * 1024 * 1024; // 25 MB total limit per upload
 
 function formatFileSize(bytes: number): string {
@@ -84,13 +44,8 @@ export default function CustomerPortal({
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [privacyAccepted, setPrivacyAccepted] = useState(false);
-  const [filesByCategory, setFilesByCategory] = useState<Record<DocumentCategoryId, File[]>>({
-    personalausweis: [],
-    gehaltsabrechnungen: [],
-    kontoauszuege: [],
-    weitere_unterlagen: [],
-  });
-  const [dragOverCategory, setDragOverCategory] = useState<DocumentCategoryId | null>(null);
+  const [files, setFiles] = useState<File[]>([]);
+  const [isDragActive, setIsDragActive] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
@@ -99,6 +54,12 @@ export default function CustomerPortal({
     totalFiles: number;
   } | null>(null);
   const [linkCopied, setLinkCopied] = useState(false);
+
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const totalFileCount = files.length;
+  const totalBytes = files.reduce((sum, file) => sum + file.size, 0);
+  const isOverSizeLimit = totalBytes > MAX_TOTAL_BYTES;
 
   const handleCopyPortalLink = async () => {
     const shareUrl = `${window.location.origin}/#/kundenportal`;
@@ -118,22 +79,7 @@ export default function CustomerPortal({
     window.setTimeout(() => setLinkCopied(false), 2500);
   };
 
-  const fileInputRefs = useRef<Record<DocumentCategoryId, HTMLInputElement | null>>({
-    personalausweis: null,
-    gehaltsabrechnungen: null,
-    kontoauszuege: null,
-    weitere_unterlagen: null,
-  });
-
-  const allFiles: { category: DocumentCategory; file: File }[] = DOCUMENT_CATEGORIES.flatMap(
-    (category) => filesByCategory[category.id].map((file) => ({ category, file }))
-  );
-
-  const totalFileCount = allFiles.length;
-  const totalBytes = allFiles.reduce((sum, item) => sum + item.file.size, 0);
-  const isOverSizeLimit = totalBytes > MAX_TOTAL_BYTES;
-
-  const addFilesToCategory = (categoryId: DocumentCategoryId, incomingFiles: FileList | File[]) => {
+  const addFiles = (incomingFiles: FileList | File[]) => {
     setErrorMessage(null);
     const fileArray = Array.from(incomingFiles);
     const validFiles: File[] = [];
@@ -155,57 +101,50 @@ export default function CustomerPortal({
 
     if (validFiles.length === 0) return;
 
-    setFilesByCategory((prev) => {
-      const existing = prev[categoryId];
+    setFiles((prev) => {
       const deduped = validFiles.filter(
-        (vf) => !existing.some((ef) => ef.name === vf.name && ef.size === vf.size)
+        (vf) => !prev.some((ef) => ef.name === vf.name && ef.size === vf.size)
       );
-      return {
-        ...prev,
-        [categoryId]: [...existing, ...deduped],
-      };
+      const combined = [...prev, ...deduped];
+      if (combined.length > MAX_FILES) {
+        setErrorMessage(`Maximal ${MAX_FILES} Dateien pro Übermittlung möglich.`);
+        return combined.slice(0, MAX_FILES);
+      }
+      return combined;
     });
   };
 
-  const handleFileChange = (
-    categoryId: DocumentCategoryId,
-    event: React.ChangeEvent<HTMLInputElement>
-  ) => {
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     if (event.target.files && event.target.files.length > 0) {
-      addFilesToCategory(categoryId, event.target.files);
+      addFiles(event.target.files);
     }
-    // Allow re-selecting the same file if removed and added again
     event.target.value = '';
   };
 
-  const handleRemoveFile = (categoryId: DocumentCategoryId, fileIndex: number) => {
+  const handleRemoveFile = (fileIndex: number) => {
     setErrorMessage(null);
-    setFilesByCategory((prev) => ({
-      ...prev,
-      [categoryId]: prev[categoryId].filter((_, idx) => idx !== fileIndex),
-    }));
+    setFiles((prev) => prev.filter((_, idx) => idx !== fileIndex));
   };
 
-  const handleDragOver = (categoryId: DocumentCategoryId, event: React.DragEvent) => {
+  const handleDragOver = (event: React.DragEvent) => {
     event.preventDefault();
     event.stopPropagation();
-    if (dragOverCategory !== categoryId) {
-      setDragOverCategory(categoryId);
-    }
+    if (!isDragActive) setIsDragActive(true);
   };
 
   const handleDragLeave = (event: React.DragEvent) => {
     event.preventDefault();
     event.stopPropagation();
-    setDragOverCategory(null);
+    if (event.currentTarget.contains(event.relatedTarget as Node)) return;
+    setIsDragActive(false);
   };
 
-  const handleDrop = (categoryId: DocumentCategoryId, event: React.DragEvent) => {
+  const handleDrop = (event: React.DragEvent) => {
     event.preventDefault();
     event.stopPropagation();
-    setDragOverCategory(null);
+    setIsDragActive(false);
     if (event.dataTransfer.files && event.dataTransfer.files.length > 0) {
-      addFilesToCategory(categoryId, event.dataTransfer.files);
+      addFiles(event.dataTransfer.files);
     }
   };
 
@@ -227,7 +166,7 @@ export default function CustomerPortal({
     }
 
     if (totalFileCount === 0) {
-      setErrorMessage('Bitte hinterlegen Sie mindestens eine Datei in den oben genannten Kategorien.');
+      setErrorMessage('Bitte wählen Sie mindestens eine Datei aus oder ziehen Sie sie in das Upload-Feld.');
       return;
     }
 
@@ -247,30 +186,12 @@ export default function CustomerPortal({
 
     try {
       const formData = new FormData();
-      formData.append('_subject', `Kundenportal Unterlagen: ${trimmedName} – Rhein-Finanz`);
-      formData.append('_replyto', trimmedEmail);
-      formData.append('_captcha', 'false');
-      formData.append('_template', 'table');
       formData.append('Name', trimmedName);
       formData.append('Email', trimmedEmail);
-      formData.append('Anzahl_Dateien', `${totalFileCount} Datei(en) (${formatFileSize(totalBytes)})`);
       formData.append('Datenschutz_Zustimmung', 'Ja, zur Kenntnis genommen');
 
-      // Structured category overview for quick review in inbox
-      DOCUMENT_CATEGORIES.forEach((cat) => {
-        const catFiles = filesByCategory[cat.id];
-        formData.append(
-          cat.title,
-          catFiles.length > 0 ? catFiles.map((f) => f.name).join(', ') : 'Keine Datei hochgeladen'
-        );
-      });
-
-      // Attach every file with a unique field key & category-prefixed filename so all arrive as real attachments
-      DOCUMENT_CATEGORIES.forEach((cat) => {
-        filesByCategory[cat.id].forEach((file, index) => {
-          const safeFilename = `${cat.filePrefix}_${file.name}`;
-          formData.append(`${cat.filePrefix}_${index + 1}`, file, safeFilename);
-        });
+      files.forEach((file, index) => {
+        formData.append(`Dokument_${index + 1}`, file, file.name);
       });
 
       const response = await fetch('/api/kundenportal/upload', {
@@ -303,19 +224,14 @@ export default function CustomerPortal({
   };
 
   const handleResetForMoreUploads = () => {
-    setFilesByCategory({
-      personalausweis: [],
-      gehaltsabrechnungen: [],
-      kontoauszuege: [],
-      weitere_unterlagen: [],
-    });
+    setFiles([]);
     setIsSubmitted(false);
     setErrorMessage(null);
   };
 
   return (
     <div className="min-h-screen bg-[#F7F6F2] text-[#1E2229] flex flex-col">
-      {/* Subtle Top Utility Strip (keeps portal card clean and focused) */}
+      {/* Subtle Top Utility Strip */}
       <div className="w-full max-w-[600px] mx-auto px-4 pt-5 pb-2 flex items-center justify-between text-xs font-medium text-[#5C6575]">
         <button
           type="button"
@@ -483,7 +399,7 @@ export default function CustomerPortal({
                 </div>
               </div>
 
-              {/* Section 2: Ihre Finanzierungsunterlagen */}
+              {/* Section 2: Single Unified Drag & Drop + Select Upload Area */}
               <div className="space-y-3.5 pt-1">
                 <div className="flex items-baseline justify-between gap-2">
                   <h2 className="text-[17px] sm:text-lg font-bold text-[#1E2229] tracking-tight">
@@ -501,114 +417,96 @@ export default function CustomerPortal({
                   )}
                 </div>
 
-                <div className="space-y-3">
-                  {DOCUMENT_CATEGORIES.map((category) => {
-                    const attachedFiles = filesByCategory[category.id];
-                    const hasFiles = attachedFiles.length > 0;
-                    const isDraggedOver = dragOverCategory === category.id;
+                {/* Single Hidden Multi-File Input */}
+                <input
+                  ref={fileInputRef}
+                  id="portal-unified-upload"
+                  type="file"
+                  multiple
+                  accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
+                  onChange={handleFileChange}
+                  className="sr-only"
+                />
 
-                    return (
+                {/* Unified Drag & Drop Zone + Click Button */}
+                <div
+                  onDragOver={handleDragOver}
+                  onDragLeave={handleDragLeave}
+                  onDrop={handleDrop}
+                  onClick={() => fileInputRef.current?.click()}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      fileInputRef.current?.click();
+                    }
+                  }}
+                  aria-label="Alle Finanzierungsunterlagen per Drag & Drop ablegen oder auswählen"
+                  className={`rounded-2xl border-2 border-dashed px-5 py-7 sm:px-6 sm:py-8 text-center transition-all duration-150 cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#C4A323] ${
+                    isDragActive
+                      ? 'border-[#C4A323] bg-[#FCF9EE] scale-[1.01]'
+                      : 'border-[#DDD6C2] bg-[#FCFBF8] hover:border-[#C4A323] hover:bg-[#FCF9EE]/60'
+                  }`}
+                >
+                  <div className="w-12 h-12 rounded-2xl bg-[#FAF6E8] border border-[#ECE2C0] text-[#B89524] flex items-center justify-center mx-auto mb-3.5">
+                    <Upload className="w-5 h-5 stroke-[2]" />
+                  </div>
+
+                  <p className="text-[15px] sm:text-base font-semibold text-[#1E2229]">
+                    {isDragActive
+                      ? 'Dateien jetzt hier loslassen'
+                      : 'Alle Unterlagen hier ablegen oder auswählen'}
+                  </p>
+
+                  <p className="mt-1 text-xs sm:text-[13px] text-[#5C6575] leading-relaxed max-w-sm mx-auto">
+                    z. B. Personalausweis, Gehaltsabrechnungen, Kontoauszüge &amp; weitere Dokumente
+                  </p>
+
+                  <div className="mt-4">
+                    <span className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-[#1E2229] bg-white border border-[#DFD7C2] shadow-2xs">
+                      <Upload className="w-3.5 h-3.5 text-[#B89524]" />
+                      <span>
+                        {totalFileCount > 0 ? 'Weitere Dateien hinzufügen' : 'Dateien auswählen'}
+                      </span>
+                    </span>
+                  </div>
+
+                  <p className="mt-3 text-[11px] sm:text-xs text-[#6B7280]">
+                    PDF, JPG oder PNG · mehrere Dateien gleichzeitig · max. 25 MB
+                  </p>
+                </div>
+
+                {/* Selected Files List */}
+                {files.length > 0 && (
+                  <div className="space-y-2 pt-1">
+                    {files.map((file, idx) => (
                       <div
-                        key={category.id}
-                        onDragOver={(e) => handleDragOver(category.id, e)}
-                        onDragLeave={handleDragLeave}
-                        onDrop={(e) => handleDrop(category.id, e)}
-                        className={`rounded-2xl border transition-all duration-150 ${
-                          isDraggedOver
-                            ? 'border-[#C4A323] bg-[#FCF9EE]'
-                            : hasFiles
-                            ? 'border-[#C4A323]/60 bg-[#FFFEFA]'
-                            : 'border-[#E6E3DC] bg-white hover:border-[#D3B95F]'
-                        }`}
+                        key={`${file.name}-${file.size}-${idx}`}
+                        className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-[#F8F7F3] border border-[#ECE9E1] text-xs sm:text-[13px]"
                       >
-                        {/* Hidden Multi-File Input */}
-                        <input
-                          ref={(el) => {
-                            fileInputRefs.current[category.id] = el;
-                          }}
-                          id={`upload-${category.id}`}
-                          type="file"
-                          multiple
-                          accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
-                          onChange={(e) => handleFileChange(category.id, e)}
-                          className="sr-only"
-                        />
-
-                        {/* Main Clickable Row (Matches exact screenshot layout) */}
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <FileText className="w-4 h-4 text-[#B89524] shrink-0" />
+                          <span className="font-medium text-[#1E2229] truncate">
+                            {file.name}
+                          </span>
+                          <span className="text-[#6B7280] shrink-0 tabular-nums">
+                            ({formatFileSize(file.size)})
+                          </span>
+                        </div>
                         <button
                           type="button"
-                          onClick={() => fileInputRefs.current[category.id]?.click()}
-                          className="w-full px-4 py-3.5 sm:px-5 sm:py-4 flex items-center justify-between gap-3.5 text-left cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#C4A323] rounded-2xl"
-                          aria-label={`${category.title} hochladen (${category.subtitle})`}
+                          onClick={() => handleRemoveFile(idx)}
+                          className="p-1.5 text-[#6B7280] hover:text-red-600 rounded-lg transition-colors cursor-pointer shrink-0"
+                          aria-label={`${file.name} entfernen`}
+                          title="Datei entfernen"
                         >
-                          <div className="flex items-center gap-3.5 min-w-0">
-                            <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 text-[#B89524]">
-                              <FileText className="w-5 h-5 stroke-[1.8]" />
-                            </div>
-                            <div className="min-w-0">
-                              <span className="block text-[15px] sm:text-base font-semibold text-[#1E2229] leading-snug truncate">
-                                {category.title}
-                              </span>
-                              <span className="block text-xs sm:text-[13px] text-[#6B7280] mt-0.5">
-                                {hasFiles
-                                  ? `${attachedFiles.length} ${
-                                      attachedFiles.length === 1 ? 'Datei' : 'Dateien'
-                                    } hinterlegt · Weitere hinzufügen`
-                                  : category.subtitle}
-                              </span>
-                            </div>
-                          </div>
-
-                          <div
-                            className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
-                              hasFiles
-                                ? 'bg-[#C4A323] text-white'
-                                : 'bg-[#FAF6E8] text-[#B89524]'
-                            }`}
-                          >
-                            {hasFiles ? (
-                              <Plus className="w-5 h-5 stroke-[2.2]" />
-                            ) : (
-                              <Upload className="w-[18px] h-[18px] stroke-[2]" />
-                            )}
-                          </div>
+                          <X className="w-4 h-4" />
                         </button>
-
-                        {/* Attached Files List inside the Category Row */}
-                        {hasFiles && (
-                          <div className="px-4 pb-3.5 sm:px-5 sm:pb-4 pt-0 space-y-1.5">
-                            <div className="h-px bg-[#EFECE3] mb-2.5" />
-                            {attachedFiles.map((file, idx) => (
-                              <div
-                                key={`${file.name}-${file.size}-${idx}`}
-                                className="flex items-center justify-between gap-2.5 py-1.5 px-3 rounded-lg bg-[#F8F7F3] text-xs"
-                              >
-                                <div className="flex items-center gap-2 min-w-0">
-                                  <CheckCircle2 className="w-3.5 h-3.5 text-[#B89524] shrink-0" />
-                                  <span className="font-medium text-[#1E2229] truncate">
-                                    {file.name}
-                                  </span>
-                                  <span className="text-[#6B7280] shrink-0 tabular-nums">
-                                    ({formatFileSize(file.size)})
-                                  </span>
-                                </div>
-                                <button
-                                  type="button"
-                                  onClick={() => handleRemoveFile(category.id, idx)}
-                                  className="p-1 text-[#6B7280] hover:text-red-600 rounded-md transition-colors cursor-pointer shrink-0"
-                                  aria-label={`${file.name} entfernen`}
-                                  title="Datei entfernen"
-                                >
-                                  <X className="w-3.5 h-3.5" />
-                                </button>
-                              </div>
-                            ))}
-                          </div>
-                        )}
                       </div>
-                    );
-                  })}
-                </div>
+                    ))}
+                  </div>
+                )}
               </div>
 
               {/* Validation / Submission Error Feedback */}
